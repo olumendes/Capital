@@ -196,8 +196,8 @@ export function GoalsProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const updateGoal = useCallback((goal: Goal) => {
-    (async () => {
+  const updateGoal = useCallback(
+    async (goal: Goal) => {
       try {
         const payload: UpdateGoalRequest = {
           id: goal.id,
@@ -217,19 +217,21 @@ export function GoalsProvider({ children }: { children: React.ReactNode }) {
         updatedAt: new Date().toISOString()
       };
       dispatch({ type: 'UPDATE_GOAL', payload: updatedGoal });
-    })();
-  }, []);
+    },
+    []
+  );
 
-  const deleteGoal = useCallback((id: string) => {
-    (async () => {
+  const deleteGoal = useCallback(
+    async (id: string) => {
       try {
         await apiService.deleteGoal(id);
       } catch (e) {
         console.warn('Falha ao deletar objetivo na API, removendo localmente:', e);
       }
       dispatch({ type: 'DELETE_GOAL', payload: id });
-    })();
-  }, []);
+    },
+    []
+  );
 
   const updateGoalAmount = useCallback((id: string, newAmount: number) => {
     const goal = state.goals.find(g => g.id === id);

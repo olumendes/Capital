@@ -147,7 +147,9 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
         totalProjected: projectedValue,
         monthlySavings,
         monthsRemaining,
-        monthsToReachGoal
+        monthsToReachGoal,
+        fgtsUsedInProjection: fgtsUsedInProjection > 0 ? fgtsUsedInProjection : undefined,
+        remainingAmount
       };
 
       // Se não for viável, calcular alternativas

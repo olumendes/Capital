@@ -348,8 +348,8 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const addCategory = useCallback((categoryData: Omit<BudgetCategory, 'id' | 'createdAt' | 'updatedAt'>) => {
-    (async () => {
+  const addCategory = useCallback(
+    async (categoryData: Omit<BudgetCategory, 'id' | 'createdAt' | 'updatedAt'>) => {
       try {
         let divisionId = defaultDivisionId;
         if (!divisionId) {
@@ -362,6 +362,7 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
           } as any);
           divisionId = created.id;
           setDefaultDivisionId(divisionId);
+          saveDivisionsData([created]);
         }
         const createdCat = await apiService.createBudgetCategory({
           division_id: divisionId!,
@@ -391,8 +392,9 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
         };
         dispatch({ type: 'ADD_CATEGORY', payload: local });
       }
-    })();
-  }, [defaultDivisionId]);
+    },
+    [defaultDivisionId]
+  );
 
   const updateCategory = useCallback((category: BudgetCategory) => {
     (async () => {

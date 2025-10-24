@@ -160,8 +160,8 @@ export function GoalsProvider({ children }: { children: React.ReactNode }) {
 
 
 
-  const addGoal = useCallback((goalData: Omit<Goal, 'id' | 'createdAt' | 'updatedAt'>) => {
-    (async () => {
+  const addGoal = useCallback(
+    async (goalData: Omit<Goal, 'id' | 'createdAt' | 'updatedAt'>) => {
       try {
         const payload: CreateGoalRequest = {
           title: goalData.name,
@@ -192,8 +192,9 @@ export function GoalsProvider({ children }: { children: React.ReactNode }) {
         };
         dispatch({ type: 'ADD_GOAL', payload: local });
       }
-    })();
-  }, []);
+    },
+    []
+  );
 
   const updateGoal = useCallback((goal: Goal) => {
     (async () => {

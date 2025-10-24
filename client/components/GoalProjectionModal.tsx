@@ -32,6 +32,8 @@ interface ProjectionResult {
   monthlySavings: number;
   monthsRemaining: number;
   monthsToReachGoal?: number;
+  fgtsUsedInProjection?: number;
+  remainingAmount?: number;
 }
 
 export default function GoalProjectionModal({ goal, children, open, onOpenChange }: GoalProjectionModalProps) {
@@ -98,11 +100,13 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
       const monthsRemaining = Math.max(1, differenceInMonths(targetDate, currentDate) + 1); // +1 para incluir o mês atual
 
       let currentAmount = goal.currentAmount;
+      let fgtsUsedInProjection = 0;
       let fgtsEarningsProjection = 0;
       const actualFGTSBalance = fgtsBalance || 0; // Garantir que não é undefined
 
       // Se usar FGTS na projeção, adicionar ao valor atual
       if (useFGTS && actualFGTSBalance > 0) {
+        fgtsUsedInProjection = actualFGTSBalance;
         currentAmount += actualFGTSBalance;
 
         // Se incluir rendimentos do FGTS, projetar crescimento
@@ -143,7 +147,9 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
         totalProjected: projectedValue,
         monthlySavings,
         monthsRemaining,
-        monthsToReachGoal
+        monthsToReachGoal,
+        fgtsUsedInProjection: fgtsUsedInProjection > 0 ? fgtsUsedInProjection : undefined,
+        remainingAmount
       };
 
       // Se não for viável, calcular alternativas
@@ -203,11 +209,23 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
               </div>
               <div>
                 <Label className="text-sm text-gray-600">Valor Acumulado</Label>
-                <p className="font-semibold text-lg text-green-600">{formatCurrency(goal.currentAmount)}</p>
+                <div className="font-semibold text-lg text-green-600">
+                  {formatCurrency(goal.currentAmount)}
+                  {result && result.fgtsUsedInProjection && result.fgtsUsedInProjection > 0 && (
+                    <div className="text-sm text-blue-600 font-normal">
+                      + {formatCurrency(result.fgtsUsedInProjection)} (FGTS)
+                    </div>
+                  )}
+                </div>
               </div>
               <div>
-                <Label className="text-sm text-gray-600">Valor Restante</Label>
-                <p className="font-semibold text-lg text-orange-600">{formatCurrency(goal.remainingAmount)}</p>
+                <Label className="text-sm text-gray-600">Valor Restante para Objetivo</Label>
+                <p className="font-semibold text-lg text-orange-600">
+                  {result && result.remainingAmount !== undefined
+                    ? formatCurrency(result.remainingAmount)
+                    : formatCurrency(goal.remainingAmount)
+                  }
+                </p>
               </div>
               <div>
                 <Label className="text-sm text-gray-600">Data Limite</Label>
@@ -361,7 +379,7 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
 
               <div className="flex gap-3">
                 <Button onClick={calculateProjection} disabled={isCalculating} className="flex-1">
-                  {isCalculating ? 'Calculando...' : 'Calcular Projeção'}
+                  {isCalculating ? 'Calculando...' : 'Calcular Proje��ão'}
                 </Button>
                 {result && (
                   <Button variant="outline" onClick={resetCalculation}>

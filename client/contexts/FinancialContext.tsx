@@ -403,7 +403,7 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
     }
   };
 
-  const addCategory = async (categoryData: Omit<Category, 'id'>) => {
+  const addCategory = (categoryData: Omit<Category, 'id'>) => {
     if (!isAuthenticated && !isDemoMode) {
       dispatch({ type: 'SET_ERROR', payload: 'Usuário não autenticado' });
       return;
@@ -411,42 +411,44 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
 
     dispatch({ type: 'SET_LOADING', payload: true });
 
-    try {
-      let category: Category;
+    (async () => {
+      try {
+        let category: Category;
 
-      if (isDemoMode) {
-        category = {
-          ...categoryData,
-          id: crypto.randomUUID()
-        };
-        dispatch({ type: 'ADD_CATEGORY', payload: category });
-        saveDemoData();
-      } else {
-        const dbCategory = await apiService.createCategory({
-          name: categoryData.name,
-          icon: categoryData.icon,
-          color: categoryData.color,
-          type: categoryData.type,
-          is_default: false
-        });
+        if (isDemoMode) {
+          category = {
+            ...categoryData,
+            id: crypto.randomUUID()
+          };
+          dispatch({ type: 'ADD_CATEGORY', payload: category });
+          saveDemoData();
+        } else {
+          const dbCategory = await apiService.createCategory({
+            name: categoryData.name,
+            icon: categoryData.icon,
+            color: categoryData.color,
+            type: categoryData.type,
+            is_default: false
+          });
 
-        category = {
-          id: dbCategory.id,
-          name: dbCategory.name,
-          icon: dbCategory.icon,
-          color: dbCategory.color,
-          type: dbCategory.type
-        };
+          category = {
+            id: dbCategory.id,
+            name: dbCategory.name,
+            icon: dbCategory.icon,
+            color: dbCategory.color,
+            type: dbCategory.type
+          };
 
-        dispatch({ type: 'ADD_CATEGORY', payload: category });
+          dispatch({ type: 'ADD_CATEGORY', payload: category });
+        }
+        dispatch({ type: 'SET_ERROR', payload: null });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Erro ao adicionar categoria';
+        dispatch({ type: 'SET_ERROR', payload: message });
+      } finally {
+        dispatch({ type: 'SET_LOADING', payload: false });
       }
-      dispatch({ type: 'SET_ERROR', payload: null });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Erro ao adicionar categoria';
-      dispatch({ type: 'SET_ERROR', payload: message });
-    } finally {
-      dispatch({ type: 'SET_LOADING', payload: false });
-    }
+    })();
   };
 
   const deleteCategory = async (id: string): Promise<boolean> => {

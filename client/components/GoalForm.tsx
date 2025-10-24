@@ -30,9 +30,9 @@ export default function GoalForm({ children, open, onOpenChange, editGoal }: Goa
     description: editGoal?.description || ''
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.name || !formData.category || !formData.targetAmount || !formData.deadline) {
       toast({
         title: "Campos obrigatórios",
@@ -83,7 +83,7 @@ export default function GoalForm({ children, open, onOpenChange, editGoal }: Goa
     };
 
     if (editGoal) {
-      updateGoal({
+      await updateGoal({
         ...editGoal,
         ...goalData
       });
@@ -93,7 +93,7 @@ export default function GoalForm({ children, open, onOpenChange, editGoal }: Goa
       });
     } else {
       console.log('Adicionando objetivo:', goalData);
-      addGoal(goalData);
+      await addGoal(goalData);
       toast({
         title: "Objetivo criado",
         description: "Objetivo criado com sucesso!"

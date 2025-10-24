@@ -396,8 +396,8 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
     [defaultDivisionId]
   );
 
-  const updateCategory = useCallback((category: BudgetCategory) => {
-    (async () => {
+  const updateCategory = useCallback(
+    async (category: BudgetCategory) => {
       try {
         await apiService.updateBudgetCategory({
           id: category.id,
@@ -414,19 +414,21 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
         updatedAt: new Date().toISOString()
       };
       dispatch({ type: 'UPDATE_CATEGORY', payload: updatedCategory });
-    })();
-  }, []);
+    },
+    []
+  );
 
-  const deleteCategory = useCallback((id: string) => {
-    (async () => {
+  const deleteCategory = useCallback(
+    async (id: string) => {
       try {
         await apiService.deleteBudgetCategory(id);
       } catch (e) {
         console.warn('Falha ao deletar categoria na API, removendo localmente:', e);
       }
       dispatch({ type: 'DELETE_CATEGORY', payload: id });
-    })();
-  }, []);
+    },
+    []
+  );
 
   const addExpense = useCallback((expenseData: Omit<BudgetExpense, 'id'>) => {
     const expense: BudgetExpense = {

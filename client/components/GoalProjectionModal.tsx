@@ -205,11 +205,18 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
               </div>
               <div>
                 <Label className="text-sm text-gray-600">Valor Acumulado</Label>
-                <p className="font-semibold text-lg text-green-600">{formatCurrency(goal.currentAmount)}</p>
+                <div className="font-semibold text-lg text-green-600">
+                  {formatCurrency(goal.currentAmount)}
+                  {useFGTS && fgtsUsedInProjection > 0 && (
+                    <div className="text-sm text-blue-600 font-normal">
+                      + {formatCurrency(fgtsUsedInProjection)} (FGTS)
+                    </div>
+                  )}
+                </div>
               </div>
               <div>
-                <Label className="text-sm text-gray-600">Valor Restante</Label>
-                <p className="font-semibold text-lg text-orange-600">{formatCurrency(goal.remainingAmount)}</p>
+                <Label className="text-sm text-gray-600">Valor Restante para Objetivo</Label>
+                <p className="font-semibold text-lg text-orange-600">{formatCurrency(remainingAmount)}</p>
               </div>
               <div>
                 <Label className="text-sm text-gray-600">Data Limite</Label>
@@ -363,7 +370,7 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
 
               <div className="flex gap-3">
                 <Button onClick={calculateProjection} disabled={isCalculating} className="flex-1">
-                  {isCalculating ? 'Calculando...' : 'Calcular Projeção'}
+                  {isCalculating ? 'Calculando...' : 'Calcular Proje��ão'}
                 </Button>
                 {result && (
                   <Button variant="outline" onClick={resetCalculation}>

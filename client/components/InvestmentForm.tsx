@@ -38,7 +38,7 @@ export default function InvestmentForm({ children, open, onOpenChange }: Investm
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!formData.type || !formData.quantity || !formData.totalInvested) {
@@ -66,7 +66,7 @@ export default function InvestmentForm({ children, open, onOpenChange }: Investm
     const purchasePrice = totalInvested / quantity;
 
     console.log('Adicionando investimento:', { type: formData.type, name: formData.name, quantity, purchasePrice });
-    addInvestment({
+    await addInvestment({
       type: formData.type,
       name: formData.name,
       quantity,

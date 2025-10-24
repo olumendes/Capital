@@ -32,6 +32,8 @@ interface ProjectionResult {
   monthlySavings: number;
   monthsRemaining: number;
   monthsToReachGoal?: number;
+  fgtsUsedInProjection?: number;
+  remainingAmount?: number;
 }
 
 export default function GoalProjectionModal({ goal, children, open, onOpenChange }: GoalProjectionModalProps) {

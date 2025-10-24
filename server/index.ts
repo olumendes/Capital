@@ -1,9 +1,12 @@
 import "dotenv/config";
-import express, { Request, Response } from "express";
+import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
 import { handleAPI } from "./routes/api";
 import { handleAuth } from "./routes/auth";
+
+type Request = express.Request;
+type Response = express.Response;
 
 export function createServer() {
   const app = express();

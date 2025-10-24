@@ -98,11 +98,13 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
       const monthsRemaining = Math.max(1, differenceInMonths(targetDate, currentDate) + 1); // +1 para incluir o mês atual
 
       let currentAmount = goal.currentAmount;
+      let fgtsUsedInProjection = 0;
       let fgtsEarningsProjection = 0;
       const actualFGTSBalance = fgtsBalance || 0; // Garantir que não é undefined
 
       // Se usar FGTS na projeção, adicionar ao valor atual
       if (useFGTS && actualFGTSBalance > 0) {
+        fgtsUsedInProjection = actualFGTSBalance;
         currentAmount += actualFGTSBalance;
 
         // Se incluir rendimentos do FGTS, projetar crescimento

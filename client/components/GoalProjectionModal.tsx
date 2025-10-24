@@ -211,16 +211,21 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
                 <Label className="text-sm text-gray-600">Valor Acumulado</Label>
                 <div className="font-semibold text-lg text-green-600">
                   {formatCurrency(goal.currentAmount)}
-                  {useFGTS && fgtsUsedInProjection > 0 && (
+                  {result && result.fgtsUsedInProjection && result.fgtsUsedInProjection > 0 && (
                     <div className="text-sm text-blue-600 font-normal">
-                      + {formatCurrency(fgtsUsedInProjection)} (FGTS)
+                      + {formatCurrency(result.fgtsUsedInProjection)} (FGTS)
                     </div>
                   )}
                 </div>
               </div>
               <div>
                 <Label className="text-sm text-gray-600">Valor Restante para Objetivo</Label>
-                <p className="font-semibold text-lg text-orange-600">{formatCurrency(remainingAmount)}</p>
+                <p className="font-semibold text-lg text-orange-600">
+                  {result && result.remainingAmount !== undefined
+                    ? formatCurrency(result.remainingAmount)
+                    : formatCurrency(goal.remainingAmount)
+                  }
+                </p>
               </div>
               <div>
                 <Label className="text-sm text-gray-600">Data Limite</Label>

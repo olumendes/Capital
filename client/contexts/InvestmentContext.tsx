@@ -299,8 +299,8 @@ export function InvestmentProvider({ children }: { children: React.ReactNode }) 
     return () => clearInterval(interval);
   }, [state.investments.length]);
 
-  const addInvestment = useCallback((investmentData: Omit<Investment, 'id' | 'createdAt' | 'updatedAt'>) => {
-    (async () => {
+  const addInvestment = useCallback(
+    async (investmentData: Omit<Investment, 'id' | 'createdAt' | 'updatedAt'>) => {
       try {
         const payload: CreateInvestmentRequest = {
           name: investmentData.name,
@@ -333,8 +333,9 @@ export function InvestmentProvider({ children }: { children: React.ReactNode }) 
         };
         dispatch({ type: 'ADD_INVESTMENT', payload: local });
       }
-    })();
-  }, []);
+    },
+    []
+  );
 
   const updateInvestment = useCallback((investment: Investment) => {
     (async () => {

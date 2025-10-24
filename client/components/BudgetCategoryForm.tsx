@@ -49,9 +49,9 @@ export default function BudgetCategoryForm({ children, open, onOpenChange, editC
     }
   }, [editCategory]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.name || !formData.monthlyLimit) {
       toast({
         title: "Campos obrigatórios",
@@ -81,7 +81,7 @@ export default function BudgetCategoryForm({ children, open, onOpenChange, editC
     };
 
     if (editCategory) {
-      updateCategory({
+      await updateCategory({
         ...editCategory,
         ...categoryData
       });
@@ -90,7 +90,7 @@ export default function BudgetCategoryForm({ children, open, onOpenChange, editC
         description: "Categoria de orçamento atualizada com sucesso!"
       });
     } else {
-      addCategory(categoryData);
+      await addCategory(categoryData);
       toast({
         title: "Categoria criada",
         description: "Nova categoria de orçamento criada com sucesso!"

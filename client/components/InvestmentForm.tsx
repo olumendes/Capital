@@ -6,7 +6,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
-import { PlusCircle, TrendingUp } from 'lucide-react';
+import { PlusCircle, TrendingUp, Lightbulb } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 
 interface InvestmentFormProps {
@@ -181,8 +181,8 @@ export default function InvestmentForm({ children, open, onOpenChange }: Investm
               if (!isNaN(quantity) && !isNaN(totalInvested) && quantity > 0) {
                 const pricePerUnit = totalInvested / quantity;
                 return (
-                  <p className="text-xs text-gray-500">
-                    💡 Preço por {selectedOption?.unit || 'unidade'}: R$ {
+                  <p className="text-xs text-gray-500 flex items-center gap-1">
+                    <Lightbulb className="h-3 w-3" /> Preço por {selectedOption?.unit || 'unidade'}: R$ {
                       pricePerUnit.toLocaleString('pt-BR', {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 8
@@ -216,9 +216,9 @@ export default function InvestmentForm({ children, open, onOpenChange }: Investm
               <p className="text-xs text-blue-600 mt-1">
                 Unidade: {selectedOption.unit} • Símbolo: {selectedOption.symbol}
               </p>
-              <div className="mt-2 p-2 bg-blue-100 rounded text-xs text-blue-800">
-                💡 <strong>Como calcular:</strong> Informe quanto você comprou (quantidade) e quanto gastou no total (valor investido).
-                O sistema calculará automaticamente o preço por unidade.
+              <div className="mt-2 p-2 bg-blue-100 rounded text-xs text-blue-800 flex items-start gap-2">
+                <Lightbulb className="h-4 w-4 mt-0.5" />
+                <span><strong>Como calcular:</strong> Informe quanto você comprou (quantidade) e quanto gastou no total (valor investido). O sistema calculará automaticamente o preço por unidade.</span>
               </div>
             </div>
           )}

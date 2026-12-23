@@ -16,7 +16,9 @@ import {
   Download,
   CheckCircle,
   AlertTriangle,
-  X
+  X,
+  Lightbulb,
+  ChartColumn
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import BackupInfo from './BackupInfo';
@@ -180,9 +182,10 @@ export default function ImportModal({ children, open, onOpenChange }: ImportModa
                   </p>
                 </div>
               </div>
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-2">
+                <Lightbulb className="h-4 w-4 mt-0.5 text-blue-700" />
                 <p className="text-sm text-blue-800">
-                  <strong>💡 Dica:</strong> As categorias são detectadas automaticamente baseadas na descrição das transações (Uber = Transporte, Restaurante = Alimentação, etc.)
+                  <strong>Dica:</strong> As categorias são detectadas automaticamente baseadas na descrição das transações (Uber = Transporte, Restaurante = Alimentação, etc.)
                 </p>
               </div>
             </CardContent>
@@ -275,8 +278,8 @@ export default function ImportModal({ children, open, onOpenChange }: ImportModa
                           {formatFileSize(selectedFile.size)} • {getBankFormat(selectedBank)?.name}
                         </p>
                         {selectedFile.name.toLowerCase().includes('.csv') && (
-                          <p className="text-xs text-blue-600 mt-1 hidden sm:block">
-                            📊 Formato: {getBankFormat(selectedBank)?.csvFormat.columns.join(' → ')}
+                          <p className="text-xs text-blue-600 mt-1 hidden sm:block flex items-center gap-1">
+                            <ChartColumn className="h-3 w-3" /> Formato: {getBankFormat(selectedBank)?.csvFormat.columns.join(' → ')}
                           </p>
                         )}
                       </div>

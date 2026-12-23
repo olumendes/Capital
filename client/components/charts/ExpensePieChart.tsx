@@ -1,4 +1,5 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+import { PieChart as PieChartIcon } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 
 interface ExpenseData {
@@ -76,7 +77,7 @@ export default function ExpensePieChart({
         <CardContent className="flex items-center justify-center h-64">
           <div className="text-center text-gray-500">
             <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
-              📊
+              <PieChartIcon className="h-8 w-8 text-gray-500" />
             </div>
             <p>Nenhum dado disponível</p>
             <p className="text-sm">Adicione algumas despesas para ver o gráfico</p>

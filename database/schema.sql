@@ -67,6 +67,7 @@ CREATE TABLE IF NOT EXISTS goals (
     target_amount REAL NOT NULL,
     current_amount REAL DEFAULT 0,
     target_date DATE,
+    image_url TEXT,
     description TEXT,
     status TEXT DEFAULT 'active' CHECK (status IN ('active', 'completed', 'paused')),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -117,6 +118,24 @@ CREATE TABLE IF NOT EXISTS budget_categories (
     FOREIGN KEY (division_id) REFERENCES budget_divisions (id) ON DELETE CASCADE
 );
 
+-- Tabela de agendamentos de gastos recorrentes
+CREATE TABLE IF NOT EXISTS expense_schedules (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    amount REAL NOT NULL,
+    category_id TEXT,
+    type TEXT NOT NULL DEFAULT 'despesa' CHECK (type IN ('receita', 'despesa')),
+    frequency TEXT NOT NULL DEFAULT 'none' CHECK (frequency IN ('none', 'weekly', 'biweekly', 'monthly', 'yearly')),
+    next_due_date DATE NOT NULL,
+    description TEXT,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE SET NULL
+);
+
 -- Tabela de alocações de orçamento
 CREATE TABLE IF NOT EXISTS budget_allocations (
     id TEXT PRIMARY KEY,
@@ -138,6 +157,7 @@ CREATE INDEX IF NOT EXISTS idx_goals_user ON goals (user_id);
 CREATE INDEX IF NOT EXISTS idx_goal_allocations_goal ON goal_allocations (goal_id);
 CREATE INDEX IF NOT EXISTS idx_budget_categories_division ON budget_categories (division_id);
 CREATE INDEX IF NOT EXISTS idx_budget_allocations_category ON budget_allocations (budget_category_id);
+CREATE INDEX IF NOT EXISTS idx_expense_schedules_user ON expense_schedules (user_id, is_active, next_due_date);
 
 -- Inserir categorias padrão (serão inseridas via API para cada usuário)
 -- Receitas: salario, freelance, investimentos, outros-receitas

@@ -9,6 +9,7 @@ import {
   DBBudgetCategory,
   DBBudgetAllocation,
   DBGoalAllocation,
+  DBExpenseSchedule,
   TransactionFilters,
   InvestmentFilters,
   GoalFilters
@@ -16,7 +17,22 @@ import {
 import { generateId } from '../utils/auth';
 
 export class DatabaseService {
-  constructor(private db: D1Database) {}
+  constructor(private db: any) {}
+
+  async ensureUserExists(userId: string): Promise<void> {
+    const existing = await this.db
+      .prepare('SELECT 1 FROM users WHERE id = ?')
+      .bind(userId)
+      .first();
+
+    if (existing) return;
+
+    const now = new Date().toISOString();
+    await this.db
+      .prepare('INSERT INTO users (id, email, password_hash, name, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(userId, `${userId}@local`, 'local-user', 'Usuário local', now, now)
+      .run();
+  }
 
   // ========== USUÁRIOS ==========
   async createUser(email: string, passwordHash: string, name?: string): Promise<User> {
@@ -57,6 +73,8 @@ export class DatabaseService {
 
   // ========== CATEGORIAS ==========
   async getCategories(userId: string): Promise<DBCategory[]> {
+    await this.ensureUserExists(userId);
+
     let results = await this.db
       .prepare('SELECT * FROM categories WHERE user_id = ? ORDER BY type, name')
       .bind(userId)
@@ -101,28 +119,28 @@ export class DatabaseService {
       .bind(categoryId, userId)
       .run();
 
-    return result.changes > 0;
+    return ((result as any).meta?.changes ?? (result as any).changes ?? 0) > 0;
   }
 
   // Criar categorias padrão para novo usuário
   async createDefaultCategories(userId: string): Promise<void> {
     const defaultCategories = [
       // Receitas
-      { name: 'Salário', type: 'receita', icon: '💼', color: '#10B981' },
-      { name: 'Freelance', type: 'receita', icon: '💻', color: '#059669' },
-      { name: 'Rendimentos', type: 'receita', icon: '📈', color: '#047857' },
-      { name: 'Outras Receitas', type: 'receita', icon: '💰', color: '#065F46' },
+      { name: 'Salário', type: 'receita' as const, icon: '💼', color: '#10B981' },
+      { name: 'Freelance', type: 'receita' as const, icon: '💻', color: '#059669' },
+      { name: 'Rendimentos', type: 'receita' as const, icon: '📈', color: '#047857' },
+      { name: 'Outras Receitas', type: 'receita' as const, icon: '💰', color: '#065F46' },
       
       // Despesas
-      { name: 'Alimentação', type: 'despesa', icon: '🍽️', color: '#EF4444' },
-      { name: 'Transporte', type: 'despesa', icon: '🚗', color: '#DC2626' },
-      { name: 'Moradia', type: 'despesa', icon: '🏠', color: '#B91C1C' },
-      { name: 'Saúde', type: 'despesa', icon: '⚕️', color: '#991B1B' },
-      { name: 'Educação', type: 'despesa', icon: '📚', color: '#7F1D1D' },
-      { name: 'Entretenimento', type: 'despesa', icon: '🎬', color: '#F97316' },
-      { name: 'Compras', type: 'despesa', icon: '🛍️', color: '#EA580C' },
-      { name: 'Serviços', type: 'despesa', icon: '🔧', color: '#C2410C' },
-      { name: 'Outras Despesas', type: 'despesa', icon: '📝', color: '#9A3412' }
+      { name: 'Alimentação', type: 'despesa' as const, icon: '🍽️', color: '#EF4444' },
+      { name: 'Transporte', type: 'despesa' as const, icon: '🚗', color: '#DC2626' },
+      { name: 'Moradia', type: 'despesa' as const, icon: '🏠', color: '#B91C1C' },
+      { name: 'Saúde', type: 'despesa' as const, icon: '⚕️', color: '#991B1B' },
+      { name: 'Educação', type: 'despesa' as const, icon: '📚', color: '#7F1D1D' },
+      { name: 'Entretenimento', type: 'despesa' as const, icon: '🎬', color: '#F97316' },
+      { name: 'Compras', type: 'despesa' as const, icon: '🛍️', color: '#EA580C' },
+      { name: 'Serviços', type: 'despesa' as const, icon: '🔧', color: '#C2410C' },
+      { name: 'Outras Despesas', type: 'despesa' as const, icon: '📝', color: '#9A3412' }
     ];
 
     for (const category of defaultCategories) {
@@ -256,7 +274,7 @@ export class DatabaseService {
       .bind(...params)
       .run();
 
-    return result.changes > 0;
+    return ((result as any).meta?.changes ?? (result as any).changes ?? 0) > 0;
   }
 
   async deleteTransaction(userId: string, transactionId: string): Promise<boolean> {
@@ -265,7 +283,7 @@ export class DatabaseService {
       .bind(transactionId, userId)
       .run();
 
-    return result.changes > 0;
+    return ((result as any).meta?.changes ?? (result as any).changes ?? 0) > 0;
   }
 
   // ========== INVESTIMENTOS ==========
@@ -335,7 +353,7 @@ export class DatabaseService {
       .bind(...params)
       .run();
 
-    return result.changes > 0;
+    return ((result as any).meta?.changes ?? (result as any).changes ?? 0) > 0;
   }
 
   async deleteInvestment(userId: string, investmentId: string): Promise<boolean> {
@@ -344,7 +362,7 @@ export class DatabaseService {
       .bind(investmentId, userId)
       .run();
 
-    return result.changes > 0;
+    return ((result as any).meta?.changes ?? (result as any).changes ?? 0) > 0;
   }
 
   // ========== OBJETIVOS ==========
@@ -368,11 +386,11 @@ export class DatabaseService {
     const now = new Date().toISOString();
 
     await this.db
-      .prepare(`INSERT INTO goals (id, user_id, title, target_amount, current_amount, target_date, description, status, created_at, updated_at) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .prepare(`INSERT INTO goals (id, user_id, title, target_amount, current_amount, target_date, image_url, description, status, created_at, updated_at) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .bind(
         id, userId, goal.title, goal.target_amount, 0,
-        goal.target_date || null, goal.description || null, goal.status || 'active', now, now
+        goal.target_date || null, goal.image_url || null, goal.description || null, goal.status || 'active', now, now
       )
       .run();
 
@@ -409,7 +427,7 @@ export class DatabaseService {
       .bind(...params)
       .run();
 
-    return result.changes > 0;
+    return ((result as any).meta?.changes ?? (result as any).changes ?? 0) > 0;
   }
 
   async deleteGoal(userId: string, goalId: string): Promise<boolean> {
@@ -424,7 +442,7 @@ export class DatabaseService {
       .bind(goalId, userId)
       .run();
 
-    return result.changes > 0;
+    return ((result as any).meta?.changes ?? (result as any).changes ?? 0) > 0;
   }
 
   // ========== DIVISÃO FINANCEIRA ==========
@@ -482,7 +500,7 @@ export class DatabaseService {
       .bind(...params)
       .run();
 
-    return result.changes > 0;
+    return ((result as any).meta?.changes ?? (result as any).changes ?? 0) > 0;
   }
 
   async deleteBudgetDivision(userId: string, divisionId: string): Promise<boolean> {
@@ -502,7 +520,7 @@ export class DatabaseService {
       .bind(divisionId, userId)
       .run();
 
-    return result.changes > 0;
+    return ((result as any).meta?.changes ?? (result as any).changes ?? 0) > 0;
   }
 
   // ========== CATEGORIAS DE ORÇAMENTO ==========
@@ -567,7 +585,7 @@ export class DatabaseService {
       .bind(...params)
       .run();
 
-    return result.changes > 0;
+    return ((result as any).meta?.changes ?? (result as any).changes ?? 0) > 0;
   }
 
   async deleteBudgetCategory(userId: string, categoryId: string): Promise<boolean> {
@@ -582,6 +600,82 @@ export class DatabaseService {
       .bind(categoryId, userId)
       .run();
 
-    return result.changes > 0;
+    return ((result as any).meta?.changes ?? (result as any).changes ?? 0) > 0;
+  }
+
+  // ========== AGENDA DE GASTOS ==========
+  async getExpenseSchedules(userId: string): Promise<DBExpenseSchedule[]> {
+    const result = await this.db
+      .prepare('SELECT * FROM expense_schedules WHERE user_id = ? ORDER BY next_due_date ASC, created_at DESC')
+      .bind(userId)
+      .all();
+
+    return result.results as DBExpenseSchedule[];
+  }
+
+  async createExpenseSchedule(userId: string, schedule: Omit<DBExpenseSchedule, 'id' | 'user_id' | 'created_at' | 'updated_at'>): Promise<DBExpenseSchedule> {
+    const id = generateId();
+    const now = new Date().toISOString();
+
+    await this.db
+      .prepare(`INSERT INTO expense_schedules (id, user_id, title, amount, category_id, type, frequency, next_due_date, description, is_active, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(
+        id,
+        userId,
+        schedule.title,
+        schedule.amount,
+        schedule.category_id || null,
+        schedule.type || 'despesa',
+        schedule.frequency || 'none',
+        schedule.next_due_date,
+        schedule.description || null,
+        schedule.is_active,
+        now,
+        now
+      )
+      .run();
+
+    return {
+      id,
+      user_id: userId,
+      created_at: now,
+      updated_at: now,
+      ...schedule
+    };
+  }
+
+  async updateExpenseSchedule(userId: string, scheduleId: string, updates: Partial<Omit<DBExpenseSchedule, 'id' | 'user_id' | 'created_at'>>): Promise<boolean> {
+    const now = new Date().toISOString();
+    const setParts: string[] = [];
+    const params: any[] = [];
+
+    Object.entries(updates).forEach(([key, value]) => {
+      if (key !== 'id' && key !== 'user_id' && key !== 'created_at' && value !== undefined) {
+        setParts.push(`${key} = ?`);
+        params.push(value);
+      }
+    });
+
+    if (setParts.length === 0) return false;
+
+    setParts.push('updated_at = ?');
+    params.push(now, scheduleId, userId);
+
+    const result = await this.db
+      .prepare(`UPDATE expense_schedules SET ${setParts.join(', ')} WHERE id = ? AND user_id = ?`)
+      .bind(...params)
+      .run();
+
+    return ((result as any).meta?.changes ?? (result as any).changes ?? 0) > 0;
+  }
+
+  async deleteExpenseSchedule(userId: string, scheduleId: string): Promise<boolean> {
+    const result = await this.db
+      .prepare('DELETE FROM expense_schedules WHERE id = ? AND user_id = ?')
+      .bind(scheduleId, userId)
+      .run();
+
+    return ((result as any).meta?.changes ?? (result as any).changes ?? 0) > 0;
   }
 }

@@ -11,7 +11,7 @@ import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Badge } from './ui/badge';
 import { Checkbox } from './ui/checkbox';
 import CategoryModal from './CategoryModal';
-import { PlusCircle, DollarSign, CalendarDays, TrendingUp } from 'lucide-react';
+import { PlusCircle, DollarSign, CalendarDays, TrendingUp, TrendingDown, Lightbulb } from 'lucide-react';
 
 interface TransactionFormProps {
   onSuccess?: () => void;
@@ -34,11 +34,11 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
     installments: 1,
     installmentDescription: '',
     yieldEnabled: false,
-    yieldType: 'percentual' as const,
+    yieldType: 'percentual' as 'percentual' | 'fixo',
     yieldValue: '',
-    yieldFrequency: 'mensal' as const,
+    yieldFrequency: 'mensal' as any,
     recurrenceEnabled: false,
-    recurrenceFrequency: 'mensal' as const,
+    recurrenceFrequency: 'mensal' as any,
     recurrenceEndDate: '',
     recurrenceTimes: '',
   });
@@ -66,9 +66,9 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
         yieldEnabled: transactionToEdit.yieldConfig?.enabled || false,
         yieldType: transactionToEdit.yieldConfig?.type || 'percentual',
         yieldValue: transactionToEdit.yieldConfig?.value?.toString() || '',
-        yieldFrequency: transactionToEdit.yieldConfig?.frequency || 'mensal',
+        yieldFrequency: transactionToEdit.yieldConfig?.frequency || ('mensal' as any),
         recurrenceEnabled: transactionToEdit.recurrenceConfig?.enabled || false,
-        recurrenceFrequency: transactionToEdit.recurrenceConfig?.frequency || 'mensal',
+        recurrenceFrequency: transactionToEdit.recurrenceConfig?.frequency || ('mensal' as any),
         recurrenceEndDate: transactionToEdit.recurrenceConfig?.endDate || '',
         recurrenceTimes: transactionToEdit.recurrenceConfig?.times?.toString() || '',
       });
@@ -303,14 +303,14 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
             >
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="receita" id="receita" />
-                <Label htmlFor="receita" className="text-green-600 font-medium">
-                  💰 Receita
+                <Label htmlFor="receita" className="text-green-600 font-medium flex items-center gap-2">
+                  <TrendingUp className="h-4 w-4" /> Receita
                 </Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="despesa" id="despesa" />
-                <Label htmlFor="despesa" className="text-red-600 font-medium">
-                  💸 Despesa
+                <Label htmlFor="despesa" className="text-red-600 font-medium flex items-center gap-2">
+                  <TrendingDown className="h-4 w-4" /> Despesa
                 </Label>
               </div>
             </RadioGroup>
@@ -489,9 +489,10 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
                     </p>
                   </div>
 
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 flex items-start gap-2">
+                    <Lightbulb className="h-4 w-4 mt-0.5 text-yellow-700" />
                     <p className="text-sm text-yellow-800">
-                      💡 <strong>Como funciona:</strong> Serão criadas {formData.installments} transações de {
+                      <strong>Como funciona:</strong> Serão criadas {formData.installments} transações de {
                         formData.amount ? formatCurrency(parseAmountValue(formData.amount) / formData.installments) : 'R$ 0,00'
                       } cada uma, distribuídas mensalmente a partir da data selecionada.
                     </p>

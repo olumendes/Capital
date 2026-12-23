@@ -28,9 +28,9 @@ export default function BudgetMonthlySummary({ showDetails = false, onToggleDeta
 
   const getStatusColor = (status: 'ok' | 'warning' | 'exceeded') => {
     switch (status) {
-      case 'ok': return 'text-green-600 bg-green-50 border-green-200';
-      case 'warning': return 'text-yellow-600 bg-yellow-50 border-yellow-200';
-      case 'exceeded': return 'text-red-600 bg-red-50 border-red-200';
+      case 'ok': return 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700';
+      case 'warning': return 'text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-700';
+      case 'exceeded': return 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700';
     }
   };
 
@@ -178,7 +178,7 @@ export default function BudgetMonthlySummary({ showDetails = false, onToggleDeta
                         <div className="text-xs font-medium text-gray-600">Últimas despesas:</div>
                         <div className="space-y-1 max-h-20 overflow-y-auto">
                           {categoryStatus.expenses.slice(0, 3).map((expense) => (
-                            <div key={expense.id} className="flex justify-between text-xs bg-gray-50 rounded p-1">
+                            <div key={expense.id} className="flex justify-between text-xs bg-muted/50 rounded p-1">
                               <span className="truncate mr-2">{expense.description}</span>
                               <span className="font-medium text-red-600 shrink-0">
                                 R$ {expense.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}

@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, UserCreate, UserLogin } from '@shared/database-types';
-import apiService from '../services/apiService';
+import { apiService } from '../services/apiService';
 
 interface AuthState {
   user: User | null;
@@ -44,31 +44,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Verificar autenticação inicial
   useEffect(() => {
     const checkAuth = async () => {
-      if (!apiService.isAuthenticated()) {
-        setState(prev => ({ ...prev, isLoading: false }));
-        return;
-      }
-
       try {
-        const user = await apiService.verifyToken();
-
-        if (user) {
-          setState({
-            user,
-            isLoading: false,
-            isAuthenticated: true,
-            isDemoMode: false,
-            error: null
-          });
-        } else {
-          setState({
-            user: null,
-            isLoading: false,
-            isAuthenticated: false,
-            isDemoMode: false,
-            error: null
-          });
-        }
+        apiService.setToken(localStorage.getItem('auth-token'));
+        setState({
+          user: {
+            id: 'personal-user',
+            email: 'personal@capital.local',
+            name: 'Uso pessoal',
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString()
+          },
+          isLoading: false,
+          isAuthenticated: true,
+          isDemoMode: false,
+          error: null
+        });
       } catch (error) {
         console.error('Erro na verificação de autenticação:', error);
         setState({
@@ -88,11 +78,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setState(prev => ({ ...prev, isLoading: true, error: null }));
 
     try {
-      const response = await apiService.login(credentials);
-      
-      if (response.success && response.user) {
+      const { user, token } = await apiService.login(credentials);
+
+      if (user && token) {
         setState({
-          user: response.user,
+          user,
           isLoading: false,
           isAuthenticated: true,
           isDemoMode: false,
@@ -103,7 +93,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setState(prev => ({
           ...prev,
           isLoading: false,
-          error: response.message || 'Erro no login'
+          error: 'Erro no login'
         }));
         return false;
       }
@@ -122,11 +112,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setState(prev => ({ ...prev, isLoading: true, error: null }));
 
     try {
-      const response = await apiService.register(userData);
-      
-      if (response.success && response.user) {
+      const { user, token } = await apiService.register(userData);
+
+      if (user && token) {
         setState({
-          user: response.user,
+          user,
           isLoading: false,
           isAuthenticated: true,
           isDemoMode: false,
@@ -137,7 +127,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setState(prev => ({
           ...prev,
           isLoading: false,
-          error: response.message || 'Erro no registro'
+          error: 'Erro no registro'
         }));
         return false;
       }

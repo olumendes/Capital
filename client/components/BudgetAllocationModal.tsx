@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useBudget } from '../contexts/BudgetContext';
 import { useFinancial } from '../contexts/FinancialContext';
 import { Button } from './ui/button';
@@ -27,10 +27,69 @@ export default function BudgetAllocationModal({ children, open, onOpenChange }: 
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
   const [showCategoryForm, setShowCategoryForm] = useState(false);
 
+  const [pierreTransactions, setPierreTransactions] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (open) {
+      const fetchPierreTransactions = async () => {
+        try {
+          const now = new Date();
+          const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+          const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+          const params = new URLSearchParams();
+          params.append('startDate', firstDay.toISOString().split('T')[0]);
+          params.append('endDate', lastDay.toISOString().split('T')[0]);
+          params.append('format', 'raw');
+          params.append('includeStatus', 'POSTED');
+
+          const response = await fetch(`/api/pierre/transactions?${params.toString()}`);
+          if (response.ok) {
+            const data = await response.json();
+            if (data.success && Array.isArray(data.data)) {
+              setPierreTransactions(data.data);
+            }
+          }
+        } catch (error) {
+          console.error('Error fetching Pierre transactions:', error);
+        }
+      };
+      fetchPierreTransactions();
+    }
+  }, [open]);
+
   // Pegar todas as despesas (qualquer mês) que ainda não foram alocadas
-  const availableTransactions = getFilteredTransactions()
-    .filter(t => t.type === 'despesa')
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()); // Mais recentes primeiroprimeiroprimeiro
+  const availableTransactions = useMemo(() => {
+    const manualTransactions = getFilteredTransactions()
+      .filter(t => t.type === 'despesa')
+      .map(t => ({
+        id: String(t.id),
+        description: t.description,
+        amount: Math.abs(t.amount),
+        category: t.categoryName || t.category,
+        date: t.date
+      }));
+
+    const pierreDespesas = pierreTransactions
+      .filter(t => t.type === 'DEBIT' || t.amount < 0)
+      .map(t => ({
+        id: `pierre_${t.id}`,
+        description: t.description || t.categoryName || 'Despesa Pierre',
+        amount: Math.abs(t.amount),
+        category: t.categoryName || t.category,
+        date: t.date || new Date().toISOString()
+      }));
+
+    const all = [...manualTransactions, ...pierreDespesas];
+    
+    // Filtra transações que já foram alocadas (existem no expenses do budget)
+    // Opcional: Se já existe em expenses, não mostramos.
+    // O id da transação é salvo no `transactionId` das expenses.
+    // Como o BudgetContext pode já ter auto-alocado o Pierre, pode ser útil
+    // permitir a realocação aqui se o usuário desejar. Mas o prompt pediu apenas
+    // para mostrar as transações do pierre. Vamos deixá-las na lista.
+    return all.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [getFilteredTransactions, pierreTransactions]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

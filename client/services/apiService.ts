@@ -44,14 +44,18 @@ class ApiService {
     }
   }
 
-  private saveToken(token: string) {
+  public setToken(token: string | null) {
     this.token = token;
     if (typeof window !== 'undefined') {
-      localStorage.setItem('auth-token', token);
+      if (token) {
+        localStorage.setItem('auth-token', token);
+      } else {
+        localStorage.removeItem('auth-token');
+      }
     }
   }
 
-  private clearToken() {
+  public clearToken() {
     this.token = null;
     if (typeof window !== 'undefined') {
       localStorage.removeItem('auth-token');
@@ -70,7 +74,7 @@ class ApiService {
     return headers;
   }
 
-  private async request<T>(
+  private async request<T = any>(
     endpoint: string,
     options: RequestInit = {}
   ): Promise<ApiResponse<T>> {
@@ -118,7 +122,7 @@ class ApiService {
     });
 
     if (response.data?.token) {
-      this.saveToken(response.data.token);
+      this.setToken(response.data.token);
     }
 
     return response.data!;
@@ -131,7 +135,7 @@ class ApiService {
     });
 
     if (response.data?.token) {
-      this.saveToken(response.data.token);
+      this.setToken(response.data.token);
     }
 
     return response.data!;
@@ -370,6 +374,34 @@ class ApiService {
 
   async deleteBudgetCategory(categoryId: string) {
     await this.request(`/api/budget/categories/${categoryId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // ========== AGENDA DE GASTOS ==========
+  async getExpenseSchedules() {
+    const response = await this.request('/api/expense-schedules');
+    return response.data;
+  }
+
+  async createExpenseSchedule(schedule: any) {
+    const response = await this.request('/api/expense-schedules', {
+      method: 'POST',
+      body: JSON.stringify(schedule),
+    });
+    return response.data;
+  }
+
+  async updateExpenseSchedule(schedule: any) {
+    const response = await this.request(`/api/expense-schedules/${schedule.id}`, {
+      method: 'PUT',
+      body: JSON.stringify(schedule),
+    });
+    return response.data;
+  }
+
+  async deleteExpenseSchedule(scheduleId: string) {
+    await this.request(`/api/expense-schedules/${scheduleId}`, {
       method: 'DELETE',
     });
   }

@@ -213,10 +213,15 @@ export default function GoalsTab() {
             
             return (
               <Card key={goal.id} className="relative">
+                {goal.imageUrl && (
+                  <div className="h-40 w-full overflow-hidden rounded-t-lg">
+                    <img src={goal.imageUrl} alt={`Imagem do ${goal.name}`} className="w-full h-full object-cover" />
+                  </div>
+                )}
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-2 flex-1">
-                      <span className="text-2xl">{category?.icon || '🎯'}</span>
+                      <span className="text-2xl"><Target className="h-6 w-6" /></span>
                       <div className="min-w-0 flex-1">
                         <CardTitle className="text-lg truncate">{goal.name}</CardTitle>
                         <CardDescription className="truncate">
@@ -367,9 +372,7 @@ export default function GoalsTab() {
           open={!!editingGoal}
           onOpenChange={(open) => !open && setEditingGoal(null)}
           editGoal={editingGoal}
-        >
-          <div />
-        </GoalForm>
+        />
       )}
     </div>
   );

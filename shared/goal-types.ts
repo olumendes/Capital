@@ -21,6 +21,7 @@ export interface Goal {
   currentAmount: number;
   deadline: string; // ISO date string
   description?: string;
+  imageUrl?: string;
   createdAt: string;
   updatedAt: string;
 }

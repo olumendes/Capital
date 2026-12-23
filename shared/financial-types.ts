@@ -2,7 +2,7 @@
 
 export type TransactionType = 'receita' | 'despesa';
 
-export type TransactionSource = 'manual' | 'open-finance' | 'importacao';
+export type TransactionSource = 'manual' | 'open-finance' | 'importacao' | 'pierre';
 
 export type RecurrenceFrequency = 'diario' | 'semanal' | 'mensal' | 'anual';
 
@@ -39,12 +39,7 @@ export interface Transaction {
   amount: number;
   date: string; // ISO date string
   source: TransactionSource;
-  sourceDetails?: {
-    bank?: string;
-    account?: string;
-    card?: string;
-    fileName?: string; // Para importações de arquivo
-  };
+  sourceDetails?: Record<string, any>;
   tags?: string[];
   yieldConfig?: YieldConfig; // Configuração de rendimento (receitas)
   recurrenceConfig?: RecurrenceConfig; // Configuração de recorrência

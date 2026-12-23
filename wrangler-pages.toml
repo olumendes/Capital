@@ -1,0 +1,65 @@
+name = "capital-finance-pages"
+name = "capital"
+workers_dev = true
+main = "dist/server/worker.mjs"
+site = { bucket = "./dist/spa" }
+compatibility_date = "2024-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# D1 Database binding (shared across all environments)
+[[d1_databases]]
+binding = "DB"
+database_name = "capital-db"
+database_id = "e4bb8a56-2f29-4c5e-a666-11133f24eb1a"
+
+[build]
+command = "npm run build"
+
+[vars]
+ENVIRONMENT = "production"
+
+[env.production]
+vars = { ENVIRONMENT = "production" }
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "capital-db"
+database_id = "e4bb8a56-2f29-4c5e-a666-11133f24eb1a"
+
+[env.preview]
+vars = { ENVIRONMENT = "preview" }
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "capital-db"
+database_id = "e4bb8a56-2f29-4c5e-a666-11133f24eb1a"
+compatibility_date = "2024-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# D1 Database binding
+[[d1_databases]]
+binding = "DB"
+database_name = "capital-db"
+database_id = "e4bb8a56-2f29-4c5e-a666-11133f24eb1a"
+
+[build]
+command = "npm run build"
+
+[vars]
+ENVIRONMENT = "production"
+
+[env.production]
+vars = { ENVIRONMENT = "production" }
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "capital-db"
+database_id = "e4bb8a56-2f29-4c5e-a666-11133f24eb1a"
+
+[env.preview]
+vars = { ENVIRONMENT = "preview" }
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "capital-db"
+database_id = "e4bb8a56-2f29-4c5e-a666-11133f24eb1a"

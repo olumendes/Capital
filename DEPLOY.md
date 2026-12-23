@@ -77,8 +77,8 @@ wrangler secret put JWT_SECRET
 # Build da aplicação
 npm run build
 
-# Deploy no Cloudflare Pages
-npx wrangler pages deploy dist
+# Deploy no Cloudflare Workers com site estático
+npx wrangler deploy
 ```
 
 ### Deploy Automático via Git

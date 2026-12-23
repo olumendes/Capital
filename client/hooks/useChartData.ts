@@ -1,194 +1,121 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useFinancial } from '../contexts/FinancialContext';
-import { format, subMonths, startOfMonth, endOfMonth, eachMonthOfInterval } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import {
+  buildExpenseDistribution,
+  buildMonthlyEvolution,
+  buildExpenseTrend,
+  buildRevenueTrend,
+  mergeTransactionsForAnalytics,
+} from '../lib/analytics';
+import type { PierreTransaction, PierreTransactionsResponse } from '@shared/pierre-types';
 
 export function useChartData() {
-  const { transactions, categories, filters } = useFinancial();
+  const { categories, filters, transactions } = useFinancial();
+  const [pierreTransactions, setPierreTransactions] = useState<PierreTransaction[]>([]);
 
-  // Dados para gráfico de pizza (distribuição de despesas por categoria)
-  const expenseDistribution = useMemo(() => {
-    const now = new Date();
-    let startDate = startOfMonth(now);
-    let endDate = endOfMonth(now);
+  useEffect(() => {
+    const fetchPierreTransactions = async () => {
+      try {
+        const now = new Date();
+        const startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
 
-    // Aplicar filtros de período se definidos
-    if (filters.startDate) {
-      startDate = new Date(filters.startDate);
-    }
-    if (filters.endDate) {
-      endDate = new Date(filters.endDate);
-    }
+        const params = new URLSearchParams();
+        params.append('startDate', startDate.toISOString().slice(0, 10));
+        params.append('endDate', endDate.toISOString().slice(0, 10));
+        params.append('format', 'raw');
+        params.append('includeStatus', 'POSTED');
 
-    // Filtrar despesas do período
-    const periodExpenses = transactions.filter(t => {
-      const transactionDate = new Date(t.date);
-      return t.type === 'despesa' &&
-             transactionDate >= startDate &&
-             transactionDate <= endDate;
-    });
+        const response = await fetch(`/api/pierre/transactions?${params.toString()}`);
+        if (!response.ok) {
+          setPierreTransactions([]);
+          return;
+        }
 
-    // Agrupar por categoria
-    const expensesByCategory = new Map<string, number>();
-    periodExpenses.forEach(transaction => {
-      const current = expensesByCategory.get(transaction.category) || 0;
-      expensesByCategory.set(transaction.category, current + transaction.amount);
-    });
+        const data: PierreTransactionsResponse = await response.json();
+        if (data.success && Array.isArray(data.data)) {
+          setPierreTransactions(data.data);
+        } else {
+          setPierreTransactions([]);
+        }
+      } catch (error) {
+        console.error('[useChartData] Failed to load Pierre transactions', error);
+        setPierreTransactions([]);
+      }
+    };
 
-    // Calcular total para percentuais
-    const total = Array.from(expensesByCategory.values()).reduce((sum, value) => sum + value, 0);
+    fetchPierreTransactions();
+  }, []);
 
-    // Converter para formato do gráfico
-    const data = Array.from(expensesByCategory.entries()).map(([categoryId, amount]) => {
-      const category = categories.find(cat => cat.id === categoryId);
-      return {
-        name: category?.name || categoryId,
-        value: amount,
-        color: category?.color || '#8884d8',
-        percentage: total > 0 ? (amount / total) * 100 : 0,
-      };
-    }).sort((a, b) => b.value - a.value);
+  const combinedTransactions = useMemo(() => {
+    return mergeTransactionsForAnalytics(pierreTransactions, transactions, categories);
+  }, [pierreTransactions, transactions, categories]);
 
-    return data;
-  }, [transactions, categories, filters]);
+  const [expenseDistribution, setExpenseDistribution] = useState<any[]>([]);
 
-  // Dados para gráfico de barras (evolução mensal)
+  useEffect(() => {
+    const fetchExpensiveCategories = async () => {
+      try {
+        const now = new Date();
+        const startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+        const params = new URLSearchParams();
+        params.append('startDate', startDate.toISOString().slice(0, 10));
+        params.append('endDate', endDate.toISOString().slice(0, 10));
+
+        const response = await fetch(`/api/pierre/expensive-categories?${params.toString()}`);
+        if (response.ok) {
+          const data = await response.json();
+          // Pierre may return { data: [...] }, { categories: [...] } or an array directly
+          const rawList: any[] = Array.isArray(data)
+            ? data
+            : Array.isArray(data.data)
+            ? data.data
+            : Array.isArray(data.categories)
+            ? data.categories
+            : [];
+
+          if (rawList.length > 0) {
+            const colors = ['#f87171', '#fb923c', '#fbbf24', '#34d399', '#60a5fa', '#818cf8', '#a78bfa', '#f472b6'];
+            let total = rawList.reduce((sum: number, item: any) => sum + (item.amount || item.totalAmount || item.value || 0), 0);
+            if (total === 0) total = 1;
+
+            const mapped = rawList.map((item: any, index: number) => {
+              const value = item.amount || item.totalAmount || item.value || 0;
+              return {
+                name: item.categoryName || item.category || item.name || 'Outros',
+                value,
+                percentage: item.percentage || item.percentual || (value / total * 100),
+                color: colors[index % colors.length]
+              };
+            });
+
+            setExpenseDistribution(mapped);
+          } else {
+            setExpenseDistribution([]);
+          }
+        }
+      } catch (err) {
+        console.error('[useChartData] Failed to fetch expensive categories', err);
+        setExpenseDistribution([]);
+      }
+    };
+
+    fetchExpensiveCategories();
+  }, []);
+
   const monthlyEvolution = useMemo(() => {
-    const now = new Date();
-    const sixMonthsAgo = subMonths(now, 5);
-    
-    // Gerar todos os meses do período
-    const months = eachMonthOfInterval({
-      start: startOfMonth(sixMonthsAgo),
-      end: endOfMonth(now)
-    });
+    return buildMonthlyEvolution(combinedTransactions, filters);
+  }, [combinedTransactions, filters]);
 
-    const data = months.map(month => {
-      const monthStart = startOfMonth(month);
-      const monthEnd = endOfMonth(month);
-      
-      // Filtrar transações do mês
-      const monthTransactions = transactions.filter(t => {
-        const transactionDate = new Date(t.date);
-        return transactionDate >= monthStart && transactionDate <= monthEnd;
-      });
-
-      // Calcular receitas e despesas
-      const receitas = monthTransactions
-        .filter(t => t.type === 'receita')
-        .reduce((sum, t) => sum + t.amount, 0);
-
-      const despesas = monthTransactions
-        .filter(t => t.type === 'despesa')
-        .reduce((sum, t) => sum + t.amount, 0);
-
-      return {
-        month: format(month, 'MMM/yy', { locale: ptBR }),
-        receitas,
-        despesas,
-        saldo: receitas - despesas,
-      };
-    });
-
-    return data;
-  }, [transactions, filters]);
-
-  // Dados para gráfico de linha (tendência de gastos)
   const expenseTrend = useMemo(() => {
-    const now = new Date();
-    const threeMonthsAgo = subMonths(now, 2);
-    
-    // Filtrar despesas dos últimos 3 meses
-    const recentExpenses = transactions.filter(t => {
-      const transactionDate = new Date(t.date);
-      return t.type === 'despesa' && transactionDate >= threeMonthsAgo;
-    });
+    return buildExpenseTrend(combinedTransactions, new Date());
+  }, [combinedTransactions]);
 
-    // Agrupar por data
-    const expensesByDate = new Map<string, number>();
-    recentExpenses.forEach(transaction => {
-      const dateKey = transaction.date;
-      const current = expensesByDate.get(dateKey) || 0;
-      expensesByDate.set(dateKey, current + transaction.amount);
-    });
-
-    // Converter para array e ordenar por data
-    const sortedData = Array.from(expensesByDate.entries())
-      .map(([date, amount]) => ({
-        date: format(new Date(date), 'dd/MM', { locale: ptBR }),
-        valor: amount,
-        media: 0, // Será calculado abaixo
-      }))
-      .sort((a, b) => new Date(a.date.split('/').reverse().join('-')).getTime() - 
-                     new Date(b.date.split('/').reverse().join('-')).getTime());
-
-    // Calcular média móvel simples (3 períodos)
-    const data = sortedData.map((item, index) => {
-      let sum = item.valor;
-      let count = 1;
-      
-      // Incluir períodos anteriores (máximo 2)
-      for (let i = 1; i <= 2 && index - i >= 0; i++) {
-        sum += sortedData[index - i].valor;
-        count++;
-      }
-      
-      return {
-        ...item,
-        media: sum / count,
-      };
-    });
-
-    return data;
-  }, [transactions, filters]);
-
-  // Dados para gráfico de linha (tendência de receitas)
   const revenueTrend = useMemo(() => {
-    const now = new Date();
-    const threeMonthsAgo = subMonths(now, 2);
-    
-    // Filtrar receitas dos últimos 3 meses
-    const recentRevenues = transactions.filter(t => {
-      const transactionDate = new Date(t.date);
-      return t.type === 'receita' && transactionDate >= threeMonthsAgo;
-    });
-
-    // Agrupar por data
-    const revenuesByDate = new Map<string, number>();
-    recentRevenues.forEach(transaction => {
-      const dateKey = transaction.date;
-      const current = revenuesByDate.get(dateKey) || 0;
-      revenuesByDate.set(dateKey, current + transaction.amount);
-    });
-
-    // Converter para array e ordenar por data
-    const sortedData = Array.from(revenuesByDate.entries())
-      .map(([date, amount]) => ({
-        date: format(new Date(date), 'dd/MM', { locale: ptBR }),
-        valor: amount,
-        media: 0,
-      }))
-      .sort((a, b) => new Date(a.date.split('/').reverse().join('-')).getTime() - 
-                     new Date(b.date.split('/').reverse().join('-')).getTime());
-
-    // Calcular média móvel simples (3 períodos)
-    const data = sortedData.map((item, index) => {
-      let sum = item.valor;
-      let count = 1;
-      
-      for (let i = 1; i <= 2 && index - i >= 0; i++) {
-        sum += sortedData[index - i].valor;
-        count++;
-      }
-      
-      return {
-        ...item,
-        media: sum / count,
-      };
-    });
-
-    return data;
-  }, [transactions, filters]);
+    return buildRevenueTrend(combinedTransactions, new Date());
+  }, [combinedTransactions]);
 
   return {
     expenseDistribution,

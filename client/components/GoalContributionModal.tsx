@@ -6,7 +6,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
-import { PiggyBank, Plus } from 'lucide-react';
+import { PiggyBank, Plus, Sparkles, Target } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 
 interface GoalContributionModalProps {
@@ -107,7 +107,7 @@ export default function GoalContributionModal({ children, open, onOpenChange }: 
                     return (
                       <SelectItem key={goal.id} value={goal.id}>
                         <div className="flex items-center gap-2 w-full">
-                          <span className="text-lg">{category?.icon || '🎯'}</span>
+                          <span className="text-lg"><Target className="h-4 w-4" /></span>
                           <div className="flex-1 min-w-0">
                             <p className="font-medium truncate">{goal.name}</p>
                             <div className="flex items-center gap-2 text-xs text-gray-500">
@@ -167,8 +167,8 @@ export default function GoalContributionModal({ children, open, onOpenChange }: 
                         <span>{newProgress.toFixed(1)}%</span>
                       </div>
                       {newProgress >= 100 && (
-                        <p className="text-green-700 font-medium mt-2">
-                          🎉 Objetivo será concluído!
+                        <p className="text-green-700 font-medium mt-2 flex items-center gap-2">
+                          <Sparkles className="h-4 w-4" /> Objetivo será concluído!
                         </p>
                       )}
                     </div>

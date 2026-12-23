@@ -1,5 +1,6 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import Icon from '../ui/Icon';
 
 interface MonthlyData {
   month: string;
@@ -56,8 +57,8 @@ export default function MonthlyBarChart({
         </CardHeader>
         <CardContent className="flex items-center justify-center h-64">
           <div className="text-center text-gray-500">
-            <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
-              📈
+              <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+              <Icon name="bar-chart" size={36} />
             </div>
             <p>Nenhum dado disponível</p>
             <p className="text-sm">Adicione algumas transações para ver o gráfico</p>

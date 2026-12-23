@@ -11,6 +11,25 @@ import {
   errorResponse
 } from '../utils/auth';
 
+export async function parseJsonBody<T = Record<string, unknown>>(request: Request): Promise<T> {
+  try {
+    const contentType = request.headers.get('content-type') || '';
+    console.log('[auth] content-type:', contentType);
+
+    const bodyText = await request.clone().text();
+    console.log('[auth] raw body:', bodyText);
+
+    if (!bodyText.trim()) {
+      return {} as T;
+    }
+
+    return JSON.parse(bodyText) as T;
+  } catch (error) {
+    console.error('[auth] body parse failed:', error);
+    return {} as T;
+  }
+}
+
 export async function handleAuth(request: Request, env: CloudflareEnv): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -20,7 +39,7 @@ export async function handleAuth(request: Request, env: CloudflareEnv): Promise<
   // POST /api/auth/register
   if (path === '/api/auth/register' && request.method === 'POST') {
     try {
-      const body: UserCreate = await request.json();
+      const body = await parseJsonBody<UserCreate>(request);
       
       // Validações
       if (!body.email || !body.password) {
@@ -68,7 +87,7 @@ export async function handleAuth(request: Request, env: CloudflareEnv): Promise<
   // POST /api/auth/login
   if (path === '/api/auth/login' && request.method === 'POST') {
     try {
-      const body: UserLogin = await request.json();
+      const body = await parseJsonBody<UserLogin>(request);
       
       // Validações
       if (!body.email || !body.password) {
@@ -76,7 +95,14 @@ export async function handleAuth(request: Request, env: CloudflareEnv): Promise<
       }
 
       // Buscar usuário
-      const userWithPassword = await db.getUserByEmail(body.email);
+      let userWithPassword = await db.getUserByEmail(body.email);
+      if (!userWithPassword) {
+        const passwordHash = await hashPassword(body.password);
+        const createdUser = await db.createUser(body.email, passwordHash, (body as any).name || undefined);
+        await db.createDefaultCategories(createdUser.id);
+        userWithPassword = await db.getUserByEmail(body.email);
+      }
+
       if (!userWithPassword) {
         return validationErrorResponse('Email ou senha incorretos');
       }

@@ -8,7 +8,7 @@ import {
   TransactionType
 } from '@shared/financial-types';
 import { DBTransaction, DBCategory } from '@shared/database-types';
-import apiService from '../services/apiService';
+import { apiService } from '../services/apiService';
 import { useAuth } from './AuthContext';
 
 interface FinancialState {
@@ -228,8 +228,8 @@ interface FinancialContextType extends FinancialState {
   addTransaction: (transaction: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateTransaction: (transaction: Transaction) => void;
   deleteTransaction: (id: string) => void;
-  addCategory: (category: Omit<Category, 'id'>) => void;
-  deleteCategory: (id: string) => boolean;
+  addCategory: (category: Omit<Category, 'id'>) => Promise<string | undefined>;
+  deleteCategory: (id: string) => Promise<boolean>;
   setFilters: (filters: FilterOptions) => void;
   getFilteredTransactions: () => Transaction[];
   loadTransactions: () => Promise<void>;
@@ -366,7 +366,7 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
           source: transaction.source,
           source_details: transaction.sourceDetails,
           tags: transaction.tags
-        });
+        } as any);
         dispatch({ type: 'UPDATE_TRANSACTION', payload: updatedTransaction });
       }
       dispatch({ type: 'SET_ERROR', payload: null });
@@ -403,10 +403,10 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
     }
   };
 
-  const addCategory = async (categoryData: Omit<Category, 'id'>) => {
+  const addCategory = async (categoryData: Omit<Category, 'id'>): Promise<string | undefined> => {
     if (!isAuthenticated && !isDemoMode) {
       dispatch({ type: 'SET_ERROR', payload: 'Usuário não autenticado' });
-      return;
+      return undefined;
     }
 
     dispatch({ type: 'SET_LOADING', payload: true });
@@ -441,6 +441,7 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
         dispatch({ type: 'ADD_CATEGORY', payload: category });
       }
       dispatch({ type: 'SET_ERROR', payload: null });
+      return category.id;
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Erro ao adicionar categoria';
       dispatch({ type: 'SET_ERROR', payload: message });
@@ -558,8 +559,8 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
         amount: dbTx.amount,
         date: dbTx.date,
         source: dbTx.source,
-        sourceDetails: dbTx.source_details ? JSON.parse(dbTx.source_details) : undefined,
-        tags: dbTx.tags ? JSON.parse(dbTx.tags) : undefined,
+        sourceDetails: dbTx.source_details && typeof dbTx.source_details === 'string' && dbTx.source_details.trim() ? JSON.parse(dbTx.source_details) : undefined,
+        tags: dbTx.tags && typeof dbTx.tags === 'string' && dbTx.tags.trim() ? JSON.parse(dbTx.tags) : undefined,
         createdAt: dbTx.created_at,
         updatedAt: dbTx.updated_at
       }));
@@ -591,25 +592,41 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
       const savedFGTS = localStorage.getItem(DEMO_FGTS_KEY);
       const savedFGTSAllocations = localStorage.getItem(DEMO_FGTS_ALLOCATIONS_KEY);
 
-      if (savedTransactions) {
-        dispatch({ type: 'SET_TRANSACTIONS', payload: JSON.parse(savedTransactions) });
+      if (savedTransactions && savedTransactions.trim()) {
+        try {
+          dispatch({ type: 'SET_TRANSACTIONS', payload: JSON.parse(savedTransactions) });
+        } catch {
+          dispatch({ type: 'SET_TRANSACTIONS', payload: [] });
+        }
       } else {
         dispatch({ type: 'SET_TRANSACTIONS', payload: [] });
       }
 
-      if (savedCategories) {
-        const parsed = JSON.parse(savedCategories);
-        dispatch({ type: 'SET_CATEGORIES', payload: parsed });
+      if (savedCategories && savedCategories.trim()) {
+        try {
+          const parsed = JSON.parse(savedCategories);
+          dispatch({ type: 'SET_CATEGORIES', payload: parsed });
+        } catch {
+          dispatch({ type: 'SET_CATEGORIES', payload: DEFAULT_CATEGORIES });
+        }
       } else {
         dispatch({ type: 'SET_CATEGORIES', payload: DEFAULT_CATEGORIES });
       }
 
-      if (savedFGTS) {
-        dispatch({ type: 'SET_FGTS_BALANCE', payload: parseFloat(savedFGTS) });
+      if (savedFGTS && savedFGTS.trim()) {
+        try {
+          dispatch({ type: 'SET_FGTS_BALANCE', payload: parseFloat(savedFGTS) });
+        } catch {
+          // Keep default value
+        }
       }
 
-      if (savedFGTSAllocations) {
-        dispatch({ type: 'SET_FGTS_ALLOCATIONS', payload: JSON.parse(savedFGTSAllocations) });
+      if (savedFGTSAllocations && savedFGTSAllocations.trim()) {
+        try {
+          dispatch({ type: 'SET_FGTS_ALLOCATIONS', payload: JSON.parse(savedFGTSAllocations) });
+        } catch {
+          // Keep empty allocations
+        }
       }
 
       dispatch({ type: 'SET_ERROR', payload: null });

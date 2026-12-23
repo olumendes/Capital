@@ -6,15 +6,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 import { Badge } from './ui/badge';
 import { Progress } from './ui/progress';
 import InvestmentForm from './InvestmentForm';
-import { 
-  PlusCircle, 
-  RefreshCw, 
-  TrendingUp, 
-  TrendingDown, 
+import {
+  PlusCircle,
+  RefreshCw,
+  TrendingUp,
+  TrendingDown,
   Wallet,
   MoreVertical,
   Trash2,
-  Edit
+  Edit,
+  ChartNoAxesCombined
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { format } from 'date-fns';
@@ -154,7 +155,7 @@ export default function InvestmentsTab() {
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="text-2xl">{option?.icon || '📈'}</span>
+                      <span className="text-2xl"><ChartNoAxesCombined className="h-6 w-6" /></span>
                       <div>
                         <CardTitle className="text-lg">
                           {investment.name || option?.name}

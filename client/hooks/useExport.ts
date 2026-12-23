@@ -246,7 +246,7 @@ export function useExport() {
 </head>
 <body>
     <div class="header">
-        <h1>💰 Capital</h1>
+        <h1>Capital</h1>
         <p>Relatório Financeiro - ${format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
     </div>
 

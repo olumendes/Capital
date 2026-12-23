@@ -87,6 +87,18 @@ JWT_SECRET=$(openssl rand -base64 32 2>/dev/null || head -c 32 /dev/urandom | ba
 echo "🔧 Configurando variáveis de ambiente..."
 wrangler secret put JWT_SECRET --text "$JWT_SECRET"
 
+if [ -f ".env" ]; then
+  echo "🔐 Encontrando VITE_PIERRE_API_KEY em .env..."
+  set -o allexport
+  source .env
+  set +o allexport
+
+  if [ -n "$VITE_PIERRE_API_KEY" ]; then
+    echo "🔐 Configurando VITE_PIERRE_API_KEY no Cloudflare..."
+    wrangler secret put VITE_PIERRE_API_KEY --text "$VITE_PIERRE_API_KEY"
+  fi
+fi
+
 echo "📦 Fazendo build da aplicação..."
 npm run build
 
@@ -96,7 +108,7 @@ if [ $? -eq 0 ]; then
     echo "🎉 Configuração completa!"
     echo ""
     echo "📝 Próximos passos:"
-    echo "1. Execute 'npx wrangler pages deploy dist' para fazer o deploy"
+    echo "1. Execute 'npx wrangler deploy' para fazer o deploy"
     echo "2. Configure o domínio personalizado no dashboard do Cloudflare (opcional)"
     echo "3. Acesse sua aplicação na URL fornecida pelo Cloudflare"
     echo ""

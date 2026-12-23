@@ -9,7 +9,8 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
-import { ArrowRight, TrendingDown } from 'lucide-react';
+import { ArrowRight, TrendingDown, AlertTriangle } from 'lucide-react';
+import Icon from './ui/Icon';
 import { useToast } from '../hooks/use-toast';
 
 interface GoalAllocationModalProps {
@@ -183,7 +184,7 @@ export default function GoalAllocationModal({ children, open, onOpenChange }: Go
                       return (
                         <SelectItem key={goal.id} value={goal.id}>
                           <div className="flex items-center gap-2 w-full">
-                            <span className="text-lg">{category?.icon || '🎯'}</span>
+                            <span className="text-lg"><Icon name={category?.icon || 'target'} /></span>
                             <div className="flex-1 min-w-0">
                               <p className="font-medium truncate">{goal.name}</p>
                               <div className="flex items-center gap-2 text-xs text-gray-500">
@@ -257,8 +258,8 @@ export default function GoalAllocationModal({ children, open, onOpenChange }: Go
                       </h4>
                       
                       {isOverAllocation ? (
-                        <p className="text-red-800 text-sm font-medium">
-                          ⚠️ Valor superior ao saldo disponível!
+                        <p className="text-red-800 text-sm font-medium flex items-center gap-2">
+                          <AlertTriangle className="h-4 w-4" /> Valor superior ao saldo disponível!
                         </p>
                       ) : (
                         <div className="space-y-2 text-sm">
@@ -297,14 +298,14 @@ export default function GoalAllocationModal({ children, open, onOpenChange }: Go
                             
                             {newProgress >= 100 && (
                               <p className="text-green-700 font-medium mt-2 text-center">
-                                🎉 Objetivo será concluído!
+                                Objetivo será concluído!
                               </p>
                             )}
                           </div>
 
                           <div className="bg-yellow-50 border border-yellow-200 rounded p-2 mt-2">
-                            <p className="text-xs text-yellow-800">
-                              💰 <strong>{formatCurrency(allocationAmount)}</strong> será direcionado para <strong>"{goal.name}"</strong>
+                            <p className="text-xs text-yellow-800 flex items-center gap-2">
+                              <Icon name="dollar-sign" /> <strong>{formatCurrency(allocationAmount)}</strong> será direcionado para <strong>"{goal.name}"</strong>
                               <br />
                               <small className="text-yellow-600">
                                 O valor será alocado dos seus investimentos (se disponível) ou saldo atual

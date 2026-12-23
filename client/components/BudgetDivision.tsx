@@ -24,6 +24,7 @@ import BudgetMonthlySummary from './BudgetMonthlySummary';
 import Icon from './ui/Icon';
 import { useToast } from '../hooks/use-toast';
 import { useBudgetNotifications } from '../hooks/useBudgetNotifications';
+import { calculateBudgetPace } from '../lib/financial-insights';
 
 export default function BudgetDivision() {
   const {
@@ -234,7 +235,9 @@ export default function BudgetDivision() {
 
       {/* Lista de categorias */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {categoriesStatus.map((categoryStatus) => (
+        {categoriesStatus.map((categoryStatus) => {
+          const pace = calculateBudgetPace(categoryStatus.monthlyLimit, categoryStatus.currentSpent);
+          return (
           <Card key={categoryStatus.category.id} className={`border-l-4 ${getCardBorderColor(categoryStatus.status)}`}>
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
@@ -302,13 +305,27 @@ export default function BudgetDivision() {
                   </span>
                 </Badge>
                 
-                <span className={`text-sm font-medium ${categoryStatus.remainingBudget >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                <span className={`text-sm font-medium ${categoryStatus.remainingBudget >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                   {categoryStatus.remainingBudget >= 0 ? 'Restam' : 'Estourou'} R$ {Math.abs(categoryStatus.remainingBudget).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                 </span>
               </div>
+
+              <div className="rounded-lg bg-muted/50 p-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-medium text-foreground">
+                    Ritmo do mês: {pace.pace === 'dentro' ? 'dentro do esperado' : pace.pace === 'atencao' ? 'atenção ao ritmo' : 'acima do ritmo'}
+                  </span>
+                  <span className="text-muted-foreground">{pace.expectedPercent.toFixed(0)}% do mês decorrido</span>
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-2 text-muted-foreground">
+                  <span>Projeção: <strong className="text-foreground">R$ {pace.projectedSpent.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong></span>
+                  <span className="text-right">Seguro/dia: <strong className="text-foreground">R$ {pace.safePerDay.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong></span>
+                </div>
+              </div>
             </CardContent>
           </Card>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

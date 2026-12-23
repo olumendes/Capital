@@ -34,17 +34,29 @@ export interface PierreInstallment {
   dueDate: string;
   category: string | null;
   status: 'POSTED' | 'PENDING' | 'OVERDUE' | 'CANCELLED';
+  isPaid?: boolean;
+  isProjected?: boolean;
 }
 
 export interface PierreInstallmentPurchase {
   purchaseDate: string;
+  description?: string;
+  accountName?: string;
   totalAmount: number;
+  amountPaid?: number;
+  amountRemaining?: number;
+  installmentsPaid?: number;
+  installmentsRemaining?: number;
+  installmentValue?: number;
+  totalInstallments?: number;
   installments: PierreInstallment[];
 }
 
 export interface PierreInstallmentSummary {
   totalAmount: number;
+  totalAmountRemaining?: number;
   totalInstallments: number;
+  totalInstallmentsRemaining?: number;
   totalPurchases: number;
   installmentDistribution: Array<{
     totalInstallments: number;
@@ -113,6 +125,11 @@ export interface PierreTransaction {
   account_type: string;
   account_subtype: string;
   account_marketing_name: string;
+  original_description?: string | null;
+  original_category?: string | null;
+  installment_due_date?: string | null;
+  operation_type?: string | null;
+  connector_name?: string | null;
 }
 
 export interface PierreAccountsResponse {

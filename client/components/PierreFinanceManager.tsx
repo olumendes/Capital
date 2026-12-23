@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Alert, AlertDescription } from './ui/alert';
+import { Progress } from './ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import {
   Loader2,
@@ -303,21 +304,21 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-muted-foreground">Total de Parcelas</p>
-                          <p className="text-2xl font-bold text-blue-600">
-                            {installmentsData.data.summary.totalInstallments}
+                          <p className="text-xs text-muted-foreground">Parcelas Restantes</p>
+                          <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                            {installmentsData.data.summary.totalInstallmentsRemaining ?? installmentsData.data.summary.totalInstallments}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Ainda a Pagar</p>
+                          <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                            {formatCurrency(installmentsData.data.summary.totalAmountRemaining ?? installmentsData.data.summary.totalAmount)}
                           </p>
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">Valor Total</p>
-                          <p className="text-2xl font-bold text-blue-600">
+                          <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                             {formatCurrency(installmentsData.data.summary.totalAmount)}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-xs text-muted-foreground">Atualizado em</p>
-                          <p className="text-sm font-semibold">
-                            {formatDate(installmentsData.data.timestamp)}
                           </p>
                         </div>
                       </div>
@@ -330,21 +331,27 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
                       <CardHeader>
                         <div className="flex items-start justify-between">
                           <div>
-                            <CardTitle className="text-base">
-                              Compra de {formatCurrency(purchase.totalAmount)}
+                            <CardTitle className="text-base break-words">
+                              {purchase.description || `Compra de ${formatCurrency(purchase.totalAmount)}`}
                             </CardTitle>
                             <CardDescription>
-                              {purchase.installments.length} parcelas
+                              {purchase.accountName ? `${purchase.accountName} · ` : ''}
+                              {purchase.installmentsPaid ?? 0}/{purchase.totalInstallments ?? purchase.installments.length} pagas
+                              {purchase.amountRemaining !== undefined ? ` · restam ${formatCurrency(purchase.amountRemaining)}` : ''}
                             </CardDescription>
                           </div>
-                          <Badge variant="outline">{purchase.installments.length}x</Badge>
+                          <Badge variant="outline">{purchase.totalInstallments ?? purchase.installments.length}x</Badge>
                         </div>
                       </CardHeader>
                       <CardContent className="space-y-4">
+                        <Progress
+                          value={purchase.totalInstallments ? ((purchase.installmentsPaid ?? 0) / purchase.totalInstallments) * 100 : 0}
+                          className="h-2"
+                        />
                         <div>
-                          <p className="text-sm font-medium mb-2">Cronograma de Pagamentos:</p>
+                          <p className="text-sm font-medium mb-2">Próximas parcelas:</p>
                           <div className="space-y-2">
-                            {purchase.installments.slice(0, 6).map((installment, idx) => (
+                            {purchase.installments.filter((installment) => !installment.isPaid && installment.status !== 'POSTED').slice(0, 6).map((installment, idx) => (
                               <div
                                 key={`installment_${purchaseIdx}_${installment.installmentNumber}`}
                                 className="flex items-center justify-between p-3 bg-muted/50 rounded text-sm"
@@ -376,9 +383,9 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
                                 </div>
                               </div>
                             ))}
-                            {purchase.installments.length > 6 && (
+                            {(purchase.installmentsRemaining ?? 0) > 6 && (
                               <p key={`remaining_${purchaseIdx}`} className="text-xs text-muted-foreground p-2">
-                                +{purchase.installments.length - 6} parcelas...
+                                +{(purchase.installmentsRemaining ?? 0) - 6} parcelas restantes...
                               </p>
                             )}
                           </div>

@@ -1,5 +1,15 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useFinancial } from '../contexts/FinancialContext';
+import { format, subMonths } from 'date-fns';
+import type { PierreTransaction, PierreTransactionsResponse } from '@shared/pierre-types';
+import { mergeTransactionsForAnalytics } from '../lib/analytics';
+import {
+  buildInstallmentOverview,
+  buildUpcomingCommitments,
+  detectPossibleDuplicates,
+  detectRecurringCharges,
+  findLargestCategoryChange,
+} from '../lib/financial-insights';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import {
@@ -31,11 +41,16 @@ interface FinancialSummaryPayload {
   categories: Array<{ name: string; total: number; type: string }>;
   currentMonth: { receitas: number; despesas: number; saldo: number };
   totalTransactions: number;
+  recurringCharges: Array<{ description: string; category: string; amount: number; nextExpectedDate: string; occurrences: number }>;
+  upcomingCommitments: Array<{ description: string; amount: number; dueDate: string; kind: string; detail: string }>;
+  installments: { totalRemaining: number; installmentsRemaining: number; purchases: number; next30Days: number };
+  possibleDuplicates: Array<{ description: string; amount: number; count: number; dates: string[] }>;
+  largestCategoryChange: { category: string; current: number; previous: number; changePercent: number } | null;
 }
 
 // ─── Helper: build compact financial summary from context ─────────────────────
 
-function buildFinancialSummary(transactions: ReturnType<typeof useFinancial>['transactions']): FinancialSummaryPayload {
+function buildFinancialSummary(transactions: ReturnType<typeof useFinancial>['transactions'], pierreTransactions: PierreTransaction[] = [], installmentsPayload: unknown = null, billsPayload: unknown = null): FinancialSummaryPayload {
   // Monthly aggregation
   const monthMap = new Map<string, { receitas: number; despesas: number }>();
   const weekMap = new Map<string, { receitas: number; despesas: number; label: string }>();
@@ -91,13 +106,44 @@ function buildFinancialSummary(transactions: ReturnType<typeof useFinancial>['tr
     .slice(0, 15);
 
   const cm = monthMap.get(currentMonth) || { receitas: 0, despesas: 0 };
+  const analyticsTransactions = mergeTransactionsForAnalytics(pierreTransactions, transactions);
+  const recurringCharges = detectRecurringCharges(analyticsTransactions);
+  const installmentOverview = buildInstallmentOverview(installmentsPayload);
+  const upcomingCommitments = buildUpcomingCommitments(installmentOverview, recurringCharges, billsPayload);
 
   return {
     monthlyData,
     weeklyData,
     categories,
     currentMonth: { receitas: cm.receitas, despesas: cm.despesas, saldo: cm.receitas - cm.despesas },
-    totalTransactions: transactions.length,
+    totalTransactions: transactions.length + pierreTransactions.length,
+    recurringCharges: recurringCharges.slice(0, 15).map((item) => ({
+      description: item.description,
+      category: item.category,
+      amount: item.amount,
+      nextExpectedDate: item.nextExpectedDate,
+      occurrences: item.occurrences,
+    })),
+    upcomingCommitments: upcomingCommitments.slice(0, 20).map((item) => ({
+      description: item.description,
+      amount: item.amount,
+      dueDate: item.dueDate,
+      kind: item.kind,
+      detail: item.detail,
+    })),
+    installments: {
+      totalRemaining: installmentOverview.totalRemaining,
+      installmentsRemaining: installmentOverview.installmentsRemaining,
+      purchases: installmentOverview.purchases,
+      next30Days: installmentOverview.next30Days,
+    },
+    possibleDuplicates: detectPossibleDuplicates(analyticsTransactions).slice(0, 10).map((item) => ({
+      description: item.description,
+      amount: item.amount,
+      count: item.count,
+      dates: item.dates,
+    })),
+    largestCategoryChange: findLargestCategoryChange(analyticsTransactions),
   };
 }
 
@@ -110,6 +156,10 @@ const SUGGESTIONS = [
   { icon: <PieChart className="h-3.5 w-3.5" />, text: 'Qual categoria consome mais do meu orçamento?' },
   { icon: <Calendar className="h-3.5 w-3.5" />, text: 'Como estão meus gastos comparados ao mês passado?' },
   { icon: <TrendingDown className="h-3.5 w-3.5" />, text: 'Onde posso economizar mais?' },
+  { icon: <Calendar className="h-3.5 w-3.5" />, text: 'O que vai sair da minha conta nos próximos 30 dias?' },
+  { icon: <PieChart className="h-3.5 w-3.5" />, text: 'Quais assinaturas e cobranças recorrentes eu tenho?' },
+  { icon: <TrendingDown className="h-3.5 w-3.5" />, text: 'Existe alguma cobrança duplicada ou fora do padrão?' },
+  { icon: <Calendar className="h-3.5 w-3.5" />, text: 'Quanto ainda falta pagar dos meus parcelamentos?' },
 ];
 
 // ─── Typing indicator ─────────────────────────────────────────────────────────
@@ -132,10 +182,43 @@ export default function AIChat() {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pierreTransactions, setPierreTransactions] = useState<PierreTransaction[]>([]);
+  const [installmentsPayload, setInstallmentsPayload] = useState<unknown>(null);
+  const [billsPayload, setBillsPayload] = useState<unknown>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const financialSummary = useMemo(() => buildFinancialSummary(transactions), [transactions]);
+  useEffect(() => {
+    let cancelled = false;
+    const loadPierreContext = async () => {
+      const now = new Date();
+      const params = new URLSearchParams({
+        startDate: format(subMonths(now, 6), 'yyyy-MM-dd'),
+        endDate: format(now, 'yyyy-MM-dd'),
+        format: 'raw',
+        includeStatus: 'POSTED',
+      });
+      const results = await Promise.allSettled([
+        fetch(`/api/pierre/transactions?${params.toString()}`).then((response) => response.ok ? response.json() : Promise.reject(new Error('Pierre transactions'))),
+        fetch('/api/pierre/installments').then((response) => response.ok ? response.json() : Promise.reject(new Error('Pierre installments'))),
+        fetch('/api/pierre/bills').then((response) => response.ok ? response.json() : Promise.reject(new Error('Pierre bills'))),
+      ]);
+      if (cancelled) return;
+      if (results[0].status === 'fulfilled') {
+        const data = results[0].value as PierreTransactionsResponse;
+        if (Array.isArray(data.data)) setPierreTransactions(data.data);
+      }
+      if (results[1].status === 'fulfilled') setInstallmentsPayload(results[1].value);
+      if (results[2].status === 'fulfilled') setBillsPayload(results[2].value);
+    };
+    loadPierreContext();
+    return () => { cancelled = true; };
+  }, []);
+
+  const financialSummary = useMemo(
+    () => buildFinancialSummary(transactions, pierreTransactions, installmentsPayload, billsPayload),
+    [transactions, pierreTransactions, installmentsPayload, billsPayload],
+  );
 
   // Auto-scroll to bottom on new message
   useEffect(() => {
@@ -206,7 +289,7 @@ export default function AIChat() {
     inputRef.current?.focus();
   };
 
-  const hasData = transactions.length > 0;
+  const hasData = transactions.length + pierreTransactions.length > 0;
 
   return (
     <div className="space-y-4">
@@ -250,7 +333,7 @@ export default function AIChat() {
                 <p className="font-semibold text-foreground">Olá! Sou sua IA financeira.</p>
                 <p className="text-sm text-muted-foreground mt-1">
                   {hasData
-                    ? `Analisei ${transactions.length} transações. Pergunte o que quiser!`
+                    ? `Analisei ${transactions.length + pierreTransactions.length} transações. Pergunte o que quiser!`
                     : 'Adicione transações para começar a análise.'}
                 </p>
               </div>
@@ -373,7 +456,7 @@ export default function AIChat() {
           </form>
           <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
             {hasData
-              ? `${transactions.length} transações analisadas · Shift+Enter para nova linha`
+              ? `${transactions.length + pierreTransactions.length} transações analisadas · Shift+Enter para nova linha`
               : 'Shift+Enter para nova linha'}
           </p>
         </div>

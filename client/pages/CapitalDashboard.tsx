@@ -28,6 +28,7 @@ import GoalsTab from '../components/GoalsTab';
 import GoalAllocationModal from '../components/GoalAllocationModal';
 import CategoryModal from '../components/CategoryModal';
 import BudgetDivision from '../components/BudgetDivision';
+import FinancialInsightsPanel from '../components/FinancialInsightsPanel';
 import ExpenseScheduleManager from '../components/ExpenseScheduleManager';
 import ExpensePieChart from '../components/charts/ExpensePieChart';
 import MonthlyBarChart from '../components/charts/MonthlyBarChart';
@@ -413,6 +414,8 @@ export default function CapitalDashboard() {
                 trend={summary.totalWithFGTS > 0 ? 'up' : summary.totalWithFGTS < 0 ? 'down' : 'neutral'}
               />
             </div>
+
+            <FinancialInsightsPanel />
 
             {/* Indicador de Filtros Ativos */}
             {(filters.startDate || filters.endDate) && (

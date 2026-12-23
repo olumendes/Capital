@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePersistentState } from '../hooks/usePersistentState';
 import { useGoals } from '../contexts/GoalsContext';
 import { getGoalCategory, GoalWithStatus } from '@shared/goal-types';
 import { Button } from './ui/button';
@@ -39,7 +40,7 @@ export default function GoalsTab() {
   
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingGoal, setEditingGoal] = useState<GoalWithStatus | null>(null);
-  const [sortBy, setSortBy] = useState<SortOption>('deadline');
+  const [sortBy, setSortBy] = usePersistentState<SortOption>('capital_goals_sort','deadline');
 
   const goals = getGoalsWithStatus();
 

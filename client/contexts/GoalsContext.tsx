@@ -136,8 +136,13 @@ export function GoalsProvider({ children }: { children: React.ReactNode }) {
               createdAt: g.created_at,
               updatedAt: g.updated_at
             }));
-            dispatch({ type: 'LOAD_GOALS', payload: mapped });
-            saveDemoData(mapped);
+            let localGoals: Goal[] = [];
+            try { localGoals = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch {}
+            const goalMap = new Map(localGoals.map(g=>[g.id,g]));
+            mapped.forEach(g=>{ const local=goalMap.get(g.id); if(!local || new Date(g.updatedAt)>=new Date(local.updatedAt)) goalMap.set(g.id,{...g,category:local?.category||g.category}); });
+            const merged = Array.from(goalMap.values());
+            dispatch({ type: 'LOAD_GOALS', payload: merged });
+            saveDemoData(merged);
             return;
           }
         }

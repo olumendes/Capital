@@ -6,6 +6,17 @@ interface FinancialSummaryPayload {
   categories?: Array<{ name: string; total: number; type: string }>;
   currentMonth?: { receitas: number; despesas: number; saldo: number };
   totalTransactions?: number;
+  pierreTransactions?: number;
+  manualTransactions?: number;
+  pierreConfigured?: boolean;
+  recentTransactions?: Array<{date:string;description:string;category:string;amount:number;type:string;account:string}>;
+  topDescriptions?: Array<{description:string;total:number;count:number}>;
+  accounts?: Array<{name:string;transactions:number;receitas:number;despesas:number}>;
+  recurringCharges?: Array<{description:string;category:string;amount:number;nextExpectedDate:string;occurrences:number}>;
+  upcomingCommitments?: Array<{description:string;amount:number;dueDate:string;kind:string;detail:string}>;
+  installments?: {totalRemaining:number;installmentsRemaining:number;purchases:number;next30Days:number};
+  possibleDuplicates?: Array<{description:string;amount:number;count:number;dates:string[]}>;
+  largestCategoryChange?: {category:string;current:number;previous:number;changePercent:number}|null;
 }
 
 interface GeminiChatRequest {
@@ -45,9 +56,16 @@ function buildCompactContext(summary: FinancialSummaryPayload): string {
     }
   }
 
-  if (summary.totalTransactions !== undefined) {
-    lines.push(`\nTotal de transações registradas: ${summary.totalTransactions}`);
-  }
+  if (summary.totalTransactions !== undefined) lines.push(`\nTotal de transações analisadas: ${summary.totalTransactions} (${summary.pierreTransactions ?? 0} do Pierre e ${summary.manualTransactions ?? 0} manuais/importadas).`);
+  if (summary.pierreConfigured === false) lines.push('Atenção: a integração Pierre não está configurada no servidor; não conclua que o usuário não tem transações no Pierre.');
+  if (summary.accounts?.length) { lines.push('\nContas:'); summary.accounts.forEach(a=>lines.push(`  ${a.name}: ${a.transactions} transações, receitas R$${a.receitas.toFixed(2)}, despesas R$${a.despesas.toFixed(2)}`)); }
+  if (summary.topDescriptions?.length) { lines.push('\nMaiores descrições de despesa:'); summary.topDescriptions.forEach(d=>lines.push(`  ${d.description}: R$${d.total.toFixed(2)} em ${d.count}x`)); }
+  if (summary.recentTransactions?.length) { lines.push('\nTransações recentes:'); summary.recentTransactions.forEach(t=>lines.push(`  ${t.date} | ${t.type} | ${t.description} | ${t.category} | ${t.account} | R$${t.amount.toFixed(2)}`)); }
+  if (summary.recurringCharges?.length) { lines.push('\nCobranças recorrentes detectadas:'); summary.recurringCharges.forEach(r=>lines.push(`  ${r.description}: R$${r.amount.toFixed(2)}/mês, próxima ${r.nextExpectedDate}, ${r.occurrences} ocorrências`)); }
+  if (summary.upcomingCommitments?.length) { lines.push('\nPróximos compromissos:'); summary.upcomingCommitments.forEach(c=>lines.push(`  ${c.dueDate}: ${c.description} (${c.detail}) R$${c.amount.toFixed(2)}`)); }
+  if (summary.installments) lines.push(`\nParcelamentos: faltam R$${summary.installments.totalRemaining.toFixed(2)} em ${summary.installments.installmentsRemaining} parcelas de ${summary.installments.purchases} compras; próximos 30 dias R$${summary.installments.next30Days.toFixed(2)}.`);
+  if (summary.possibleDuplicates?.length) { lines.push('\nPossíveis duplicidades:'); summary.possibleDuplicates.forEach(d=>lines.push(`  ${d.description}: R$${d.amount.toFixed(2)} x${d.count} em ${d.dates.join(', ')}`)); }
+  if (summary.largestCategoryChange) { const c=summary.largestCategoryChange; lines.push(`\nCategoria que mais cresceu: ${c.category}, de R$${c.previous.toFixed(2)} para R$${c.current.toFixed(2)} (${c.changePercent.toFixed(1)}%).`); }
 
   return lines.join('\n');
 }
@@ -87,7 +105,7 @@ export async function handleGeminiChat(request: Request, env: CloudflareEnv): Pr
 
   const context = buildCompactContext(body.financialSummary || {});
 
-  const systemInstruction = `Você é um assistente financeiro pessoal brasileiro. Responda sempre em português, de forma direta e objetiva. Use dados numéricos quando possível. Seja conciso — máximo 3 parágrafos.`;
+  const systemInstruction = `Você é um assistente financeiro pessoal brasileiro. Responda sempre em português, de forma direta e objetiva. Use dados numéricos quando possível. As transações do Pierre e manuais/importadas já estão incluídas nos agregados; nunca diga que não há transações se o total analisado for maior que zero. Seja conciso — máximo 3 parágrafos.`;
 
   const userPrompt = context
     ? `Dados financeiros do usuário:\n${context}\n\nPergunta: ${body.question}`

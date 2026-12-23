@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePersistentState } from '../hooks/usePersistentState';
 import { useBudget } from '../contexts/BudgetContext';
 import { CategoryBudgetStatus } from '@shared/budget-types';
 import { Button } from './ui/button';
@@ -42,7 +43,7 @@ export default function BudgetDivision() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryBudgetStatus | null>(null);
   const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [showAllocationModal, setShowAllocationModal] = useState(false);
-  const [showMonthlySummary, setShowMonthlySummary] = useState(true);
+  const [showMonthlySummary, setShowMonthlySummary] = usePersistentState('capital_budget_monthly_summary',true);
   const [editingCategory, setEditingCategory] = useState(null);
 
   const categoriesStatus = getCategoriesStatus();

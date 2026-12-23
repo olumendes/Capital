@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { useFinancial } from '../contexts/FinancialContext';
 import { format, subMonths } from 'date-fns';
 import type { PierreTransaction, PierreTransactionsResponse } from '@shared/pierre-types';
-import { mergeTransactionsForAnalytics } from '../lib/analytics';
+import { isExcludedFromMonthlyExpenses, mergeTransactionsForAnalytics } from '../lib/analytics';
 import {
   buildInstallmentOverview,
   buildUpcomingCommitments,
@@ -41,6 +41,12 @@ interface FinancialSummaryPayload {
   categories: Array<{ name: string; total: number; type: string }>;
   currentMonth: { receitas: number; despesas: number; saldo: number };
   totalTransactions: number;
+  pierreTransactions: number;
+  manualTransactions: number;
+  pierreConfigured: boolean;
+  recentTransactions: Array<{ date: string; description: string; category: string; amount: number; type: string; account: string }>;
+  topDescriptions: Array<{ description: string; total: number; count: number }>;
+  accounts: Array<{ name: string; transactions: number; receitas: number; despesas: number }>;
   recurringCharges: Array<{ description: string; category: string; amount: number; nextExpectedDate: string; occurrences: number }>;
   upcomingCommitments: Array<{ description: string; amount: number; dueDate: string; kind: string; detail: string }>;
   installments: { totalRemaining: number; installmentsRemaining: number; purchases: number; next30Days: number };
@@ -50,7 +56,8 @@ interface FinancialSummaryPayload {
 
 // ─── Helper: build compact financial summary from context ─────────────────────
 
-function buildFinancialSummary(transactions: ReturnType<typeof useFinancial>['transactions'], pierreTransactions: PierreTransaction[] = [], installmentsPayload: unknown = null, billsPayload: unknown = null): FinancialSummaryPayload {
+export function buildFinancialSummary(transactions: ReturnType<typeof useFinancial>['transactions'], pierreTransactions: PierreTransaction[] = [], installmentsPayload: unknown = null, billsPayload: unknown = null, pierreConfigured = true): FinancialSummaryPayload {
+  const analyticsTransactions = mergeTransactionsForAnalytics(pierreTransactions, transactions);
   // Monthly aggregation
   const monthMap = new Map<string, { receitas: number; despesas: number }>();
   const weekMap = new Map<string, { receitas: number; despesas: number; label: string }>();
@@ -59,7 +66,7 @@ function buildFinancialSummary(transactions: ReturnType<typeof useFinancial>['tr
   const now = new Date();
   const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
-  transactions.forEach(tx => {
+  analyticsTransactions.forEach(tx => {
     const date = new Date(tx.date);
     if (isNaN(date.getTime())) return;
 
@@ -68,8 +75,8 @@ function buildFinancialSummary(transactions: ReturnType<typeof useFinancial>['tr
     // Monthly
     if (!monthMap.has(month)) monthMap.set(month, { receitas: 0, despesas: 0 });
     const mEntry = monthMap.get(month)!;
-    if (tx.type === 'receita') mEntry.receitas += tx.amount;
-    else mEntry.despesas += tx.amount;
+    if (tx.type === 'CREDIT') mEntry.receitas += Math.abs(tx.amount);
+    else if (!isExcludedFromMonthlyExpenses(tx)) mEntry.despesas += Math.abs(tx.amount);
 
     // Weekly (ISO week key YYYY-Www)
     const weekStart = new Date(date);
@@ -78,13 +85,14 @@ function buildFinancialSummary(transactions: ReturnType<typeof useFinancial>['tr
     const weekLabel = `${weekStart.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`;
     if (!weekMap.has(weekKey)) weekMap.set(weekKey, { receitas: 0, despesas: 0, label: weekLabel });
     const wEntry = weekMap.get(weekKey)!;
-    if (tx.type === 'receita') wEntry.receitas += tx.amount;
-    else wEntry.despesas += tx.amount;
+    if (tx.type === 'CREDIT') wEntry.receitas += Math.abs(tx.amount);
+    else if (!isExcludedFromMonthlyExpenses(tx)) wEntry.despesas += Math.abs(tx.amount);
 
     // Category
-    const catName = tx.categoryName || tx.category;
-    if (!categoryMap.has(catName)) categoryMap.set(catName, { total: 0, type: tx.type });
-    categoryMap.get(catName)!.total += tx.amount;
+    const catName = tx.category || 'Sem categoria';
+    const catType = tx.type === 'CREDIT' ? 'receita' : 'despesa';
+    if (!categoryMap.has(catName)) categoryMap.set(catName, { total: 0, type: catType });
+    if (tx.type === 'CREDIT' || !isExcludedFromMonthlyExpenses(tx)) categoryMap.get(catName)!.total += Math.abs(tx.amount);
   });
 
   // Sort and limit to 12 months
@@ -106,17 +114,37 @@ function buildFinancialSummary(transactions: ReturnType<typeof useFinancial>['tr
     .slice(0, 15);
 
   const cm = monthMap.get(currentMonth) || { receitas: 0, despesas: 0 };
-  const analyticsTransactions = mergeTransactionsForAnalytics(pierreTransactions, transactions);
   const recurringCharges = detectRecurringCharges(analyticsTransactions);
   const installmentOverview = buildInstallmentOverview(installmentsPayload);
   const upcomingCommitments = buildUpcomingCommitments(installmentOverview, recurringCharges, billsPayload);
 
+  const descriptionMap = new Map<string, { total: number; count: number }>();
+  const accountMap = new Map<string, { transactions: number; receitas: number; despesas: number }>();
+  analyticsTransactions.forEach((tx) => {
+    if (tx.type === 'DEBIT' && !isExcludedFromMonthlyExpenses(tx)) {
+      const current = descriptionMap.get(tx.description) || { total: 0, count: 0 };
+      current.total += Math.abs(tx.amount); current.count += 1;
+      descriptionMap.set(tx.description, current);
+    }
+    const account = tx.account_name || tx.account_marketing_name || 'Sem conta';
+    const current = accountMap.get(account) || { transactions: 0, receitas: 0, despesas: 0 };
+    current.transactions += 1;
+    if (tx.type === 'CREDIT') current.receitas += Math.abs(tx.amount);
+    else if (!isExcludedFromMonthlyExpenses(tx)) current.despesas += Math.abs(tx.amount);
+    accountMap.set(account, current);
+  });
   return {
     monthlyData,
     weeklyData,
     categories,
     currentMonth: { receitas: cm.receitas, despesas: cm.despesas, saldo: cm.receitas - cm.despesas },
-    totalTransactions: transactions.length + pierreTransactions.length,
+    totalTransactions: analyticsTransactions.length,
+    pierreTransactions: pierreTransactions.length,
+    manualTransactions: transactions.length,
+    pierreConfigured,
+    recentTransactions: [...analyticsTransactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30).map(tx=>({date:tx.date.slice(0,10),description:tx.description,category:tx.category||'Sem categoria',amount:Math.abs(tx.amount),type:tx.type==='CREDIT'?'receita':'despesa',account:tx.account_name||tx.account_marketing_name||'Sem conta'})),
+    topDescriptions: Array.from(descriptionMap.entries()).map(([description,v])=>({description,...v})).sort((a,b)=>b.total-a.total).slice(0,15),
+    accounts: Array.from(accountMap.entries()).map(([name,v])=>({name,...v})).sort((a,b)=>b.transactions-a.transactions).slice(0,10),
     recurringCharges: recurringCharges.slice(0, 15).map((item) => ({
       description: item.description,
       category: item.category,
@@ -178,13 +206,15 @@ function TypingIndicator() {
 
 export default function AIChat() {
   const { transactions } = useFinancial();
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => { try { const raw=localStorage.getItem('capital_ai_chat'); return raw ? JSON.parse(raw).map((m:any)=>({...m,timestamp:new Date(m.timestamp)})) : []; } catch { return []; } });
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pierreTransactions, setPierreTransactions] = useState<PierreTransaction[]>([]);
   const [installmentsPayload, setInstallmentsPayload] = useState<unknown>(null);
   const [billsPayload, setBillsPayload] = useState<unknown>(null);
+  const [pierreLoading, setPierreLoading] = useState(true);
+  const [pierreConfigured, setPierreConfigured] = useState(true);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -207,26 +237,30 @@ export default function AIChat() {
       if (results[0].status === 'fulfilled') {
         const data = results[0].value as PierreTransactionsResponse;
         if (Array.isArray(data.data)) setPierreTransactions(data.data);
+        setPierreConfigured((data as any).configured !== false);
       }
       if (results[1].status === 'fulfilled') setInstallmentsPayload(results[1].value);
       if (results[2].status === 'fulfilled') setBillsPayload(results[2].value);
+      if (results[0].status === 'rejected') setPierreConfigured(false);
+      setPierreLoading(false);
     };
     loadPierreContext();
     return () => { cancelled = true; };
   }, []);
 
   const financialSummary = useMemo(
-    () => buildFinancialSummary(transactions, pierreTransactions, installmentsPayload, billsPayload),
-    [transactions, pierreTransactions, installmentsPayload, billsPayload],
+    () => buildFinancialSummary(transactions, pierreTransactions, installmentsPayload, billsPayload, pierreConfigured),
+    [transactions, pierreTransactions, installmentsPayload, billsPayload, pierreConfigured],
   );
 
+  useEffect(()=>{ try{localStorage.setItem('capital_ai_chat',JSON.stringify(messages.slice(-50)));}catch{} },[messages]);
   // Auto-scroll to bottom on new message
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
   const sendMessage = async (question: string) => {
-    if (!question.trim() || isLoading) return;
+    if (!question.trim() || isLoading || pierreLoading) return;
 
     const userMsg: ChatMessage = {
       id: crypto.randomUUID(),
@@ -310,7 +344,9 @@ export default function AIChat() {
       </Card>
 
       {/* Data status */}
-      {!hasData && (
+      {pierreLoading && (<Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Carregando transações do Pierre para a IA…</p></CardContent></Card>)}
+      {!pierreLoading && !pierreConfigured && (<Card className="border-amber-200/60 bg-amber-50/50 dark:bg-amber-950/20 dark:border-amber-800/40"><CardContent className="p-4"><p className="text-sm text-amber-700 dark:text-amber-400">A chave do Pierre ainda não está configurada no servidor do Capital. A IA está vendo apenas transações manuais/importadas salvas na ferramenta.</p></CardContent></Card>)}
+      {!pierreLoading && !hasData && (
         <Card className="border-amber-200/60 bg-amber-50/50 dark:bg-amber-950/20 dark:border-amber-800/40">
           <CardContent className="p-4">
             <p className="text-sm text-amber-700 dark:text-amber-400">

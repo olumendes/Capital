@@ -29,6 +29,8 @@ export async function handlePierreAPI(request: Request, env: CloudflareEnv): Pro
         success: true,
         data: transactions,
         count: transactions.length,
+        configured: false,
+        source: 'fallback',
         filters: {}
       }), {
         status: 200,
@@ -86,6 +88,8 @@ export async function handlePierreAPI(request: Request, env: CloudflareEnv): Pro
         success: data.success || true,
         data: data.data || [],
         count: data.count || data.data?.length || 0,
+        configured: true,
+        source: 'pierre',
         filters: data.filters || {},
         timestamp: data.timestamp || new Date().toISOString()
       }), {

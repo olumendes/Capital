@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { usePersistentState } from '../hooks/usePersistentState';
 import { useFinancial } from '../contexts/FinancialContext';
 import { useContextSync } from '../hooks/useContextSync';
 import { Transaction, TransactionType } from '@shared/financial-types';
@@ -86,19 +87,19 @@ export default function TransactionList({ showFilters = true }: TransactionListP
 
   const [searchTerm, setSearchTerm] = useState(filters.search || '');
   const [showFilterPanel, setShowFilterPanel] = useState(false);
-  const [sortField, setSortField] = useState<SortField>('date');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const [sortField, setSortField] = usePersistentState<SortField>('capital_tx_sort_field','date');
+  const [sortDirection, setSortDirection] = usePersistentState<SortDirection>('capital_tx_sort_direction','desc');
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [transactionToEdit, setTransactionToEdit] = useState<Transaction | null>(null);
-  const [selectedMonth, setSelectedMonth] = useState('all');
+  const [selectedMonth, setSelectedMonth] = usePersistentState('capital_tx_selected_month','all');
 
   // Pierre transactions
   const [pierreTransactions, setPierreTransactions] = useState<PierreTransaction[]>([]);
   const [pierreLoading, setPierreLoading] = useState(false);
   const [pierreError, setPierreError] = useState<string | null>(null);
-  const [showPierreTransactions, setShowPierreTransactions] = useState(true);
+  const [showPierreTransactions, setShowPierreTransactions] = usePersistentState('capital_tx_show_pierre',true);
 
   // Fetch Pierre transactions on mount
   useEffect(() => {

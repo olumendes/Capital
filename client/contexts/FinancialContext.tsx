@@ -1,4 +1,4 @@
-import { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useReducer, useEffect, useRef, ReactNode } from 'react';
 import {
   Transaction,
   Category,
@@ -261,17 +261,21 @@ const DEMO_STORAGE_KEY = 'capital_financial_demo';
 const DEMO_CATEGORIES_KEY = 'capital_categories_demo';
 const DEMO_FGTS_KEY = 'capital_fgts_demo';
 const DEMO_FGTS_ALLOCATIONS_KEY = 'capital_fgts_allocations_demo';
+const FILTERS_KEY = 'capital_financial_filters';
 
 export function FinancialProvider({ children }: FinancialProviderProps) {
   const [state, dispatch] = useReducer(financialReducer, initialState);
   const { isAuthenticated, user, isDemoMode } = useAuth();
+  const hydratedRef = useRef(false);
 
   // Carregar dados da API quando autenticado ou do localStorage em modo demo
   useEffect(() => {
+    try { const raw=localStorage.getItem(FILTERS_KEY); if(raw) dispatch({type:'SET_FILTERS',payload:JSON.parse(raw)}); } catch {}
+    loadDemoData();
     if (isAuthenticated && user) {
       loadTransactions();
     } else if (isDemoMode) {
-      loadDemoData();
+      hydratedRef.current = true;
     } else {
       // Limpar dados quando não autenticado e não em modo demo
       dispatch({ type: 'SET_TRANSACTIONS', payload: [] });
@@ -279,6 +283,17 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
       dispatch({ type: 'SET_FGTS_BALANCE', payload: 0 });
     }
   }, [isAuthenticated, user, isDemoMode]);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    try {
+      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(state.transactions));
+      localStorage.setItem(DEMO_CATEGORIES_KEY, JSON.stringify(state.categories));
+      localStorage.setItem(DEMO_FGTS_KEY, state.fgtsBalance.toString());
+      localStorage.setItem(DEMO_FGTS_ALLOCATIONS_KEY, JSON.stringify(state.fgtsAllocatedToGoals));
+      localStorage.setItem(FILTERS_KEY, JSON.stringify(state.filters));
+    } catch {}
+  }, [state.transactions, state.categories, state.fgtsBalance, state.fgtsAllocatedToGoals, state.filters]);
 
   const addTransaction = async (transactionData: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) => {
     if (!isAuthenticated && !isDemoMode) {
@@ -574,12 +589,22 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
         type: dbCat.type
       }));
 
-      dispatch({ type: 'SET_TRANSACTIONS', payload: transactions });
-      dispatch({ type: 'SET_CATEGORIES', payload: categories });
+      let localTransactions: Transaction[] = [];
+      let localCategories: Category[] = [];
+      try { localTransactions = JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY) || '[]'); } catch {}
+      try { localCategories = JSON.parse(localStorage.getItem(DEMO_CATEGORIES_KEY) || '[]'); } catch {}
+      const txMap = new Map(localTransactions.map(tx=>[tx.id,tx]));
+      transactions.forEach(tx=>{ const local=txMap.get(tx.id); if(!local || new Date(tx.updatedAt)>=new Date(local.updatedAt)) txMap.set(tx.id,tx); });
+      const catMap = new Map(localCategories.map(cat=>[cat.id,cat]));
+      categories.forEach(cat=>catMap.set(cat.id,cat));
+      dispatch({ type: 'SET_TRANSACTIONS', payload: Array.from(txMap.values()) });
+      dispatch({ type: 'SET_CATEGORIES', payload: Array.from(catMap.values()).length ? Array.from(catMap.values()) : DEFAULT_CATEGORIES });
+      hydratedRef.current = true;
       dispatch({ type: 'SET_ERROR', payload: null });
     } catch (error) {
       console.error('Erro ao carregar dados:', error);
-      dispatch({ type: 'SET_ERROR', payload: 'Erro ao carregar dados' });
+      hydratedRef.current = true;
+      dispatch({ type: 'SET_ERROR', payload: 'Erro ao carregar dados da API; usando dados salvos neste aparelho' });
     } finally {
       dispatch({ type: 'SET_LOADING', payload: false });
     }
@@ -657,25 +682,19 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
 
   const setFGTSBalance = (amount: number) => {
     dispatch({ type: 'SET_FGTS_BALANCE', payload: Math.max(0, amount) });
-    if (isDemoMode) {
-      localStorage.setItem(DEMO_FGTS_KEY, amount.toString());
-    }
+    localStorage.setItem(DEMO_FGTS_KEY, Math.max(0, amount).toString());
   };
 
   const addToFGTSBalance = (amount: number) => {
     dispatch({ type: 'ADD_TO_FGTS', payload: amount });
     const newBalance = state.fgtsBalance + amount;
-    if (isDemoMode) {
-      localStorage.setItem(DEMO_FGTS_KEY, newBalance.toString());
-    }
+    localStorage.setItem(DEMO_FGTS_KEY, newBalance.toString());
   };
 
   const removeFromFGTSBalance = (amount: number) => {
     const newBalance = Math.max(0, state.fgtsBalance - amount);
     dispatch({ type: 'REMOVE_FROM_FGTS', payload: amount });
-    if (isDemoMode) {
-      localStorage.setItem(DEMO_FGTS_KEY, newBalance.toString());
-    }
+    localStorage.setItem(DEMO_FGTS_KEY, newBalance.toString());
   };
 
   const allocateFGTSToGoal = (goalId: string, amount: number): boolean => {

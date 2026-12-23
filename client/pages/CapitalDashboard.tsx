@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { usePersistentState } from '../hooks/usePersistentState';
 import { useFinancial } from '../contexts/FinancialContext';
 import { useFinancialSummary } from '../hooks/useFinancialSummary';
 import { useAuth } from '../contexts/AuthContext';
@@ -29,6 +30,7 @@ import GoalAllocationModal from '../components/GoalAllocationModal';
 import CategoryModal from '../components/CategoryModal';
 import BudgetDivision from '../components/BudgetDivision';
 import FinancialInsightsPanel from '../components/FinancialInsightsPanel';
+import DataBackupCard from '../components/DataBackupCard';
 import ExpenseScheduleManager from '../components/ExpenseScheduleManager';
 import ExpensePieChart from '../components/charts/ExpensePieChart';
 import MonthlyBarChart from '../components/charts/MonthlyBarChart';
@@ -161,7 +163,7 @@ export default function CapitalDashboard() {
   const { isProductionMode, toggleProductionMode, isLoading: isLoadingProductionMode } = useProductionMode();
   const { summary: goalsSummary } = useGoals();
   const { user, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = usePersistentState('capital_active_tab','overview');
   const [transactionModalOpen, setTransactionModalOpen] = useState(false);
   const [receitaModalOpen, setReceitaModalOpen] = useState(false);
   const [despesaModalOpen, setDespesaModalOpen] = useState(false);
@@ -170,10 +172,10 @@ export default function CapitalDashboard() {
   const [openFinanceModalOpen, setOpenFinanceModalOpen] = useState(false);
   const [goalAllocationModalOpen, setGoalAllocationModalOpen] = useState(false);
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
-  const [showCustomPeriod, setShowCustomPeriod] = useState(false);
-  const [customStartDate, setCustomStartDate] = useState<Date | undefined>();
-  const [customEndDate, setCustomEndDate] = useState<Date | undefined>();
-  const [selectedMonth, setSelectedMonth] = useState<string>(''); // Para filtro de mês na visão geral
+  const [showCustomPeriod, setShowCustomPeriod] = usePersistentState('capital_show_custom_period',false);
+  const [customStartIso, setCustomStartIso] = usePersistentState<string>('capital_custom_start',''); const customStartDate = customStartIso ? new Date(customStartIso) : undefined; const setCustomStartDate = (d?: Date) => setCustomStartIso(d ? d.toISOString() : '');
+  const [customEndIso, setCustomEndIso] = usePersistentState<string>('capital_custom_end',''); const customEndDate = customEndIso ? new Date(customEndIso) : undefined; const setCustomEndDate = (d?: Date) => setCustomEndIso(d ? d.toISOString() : '');
+  const [selectedMonth, setSelectedMonth] = usePersistentState<string>('capital_selected_month',''); // Para filtro de mês na visão geral
   const [pierreTransactionCount, setPierreTransactionCount] = useState(0);
 
   // Fetch Pierre transactions count for current month
@@ -416,6 +418,7 @@ export default function CapitalDashboard() {
             </div>
 
             <FinancialInsightsPanel />
+          <DataBackupCard />
 
             {/* Indicador de Filtros Ativos */}
             {(filters.startDate || filters.endDate) && (

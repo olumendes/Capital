@@ -37,6 +37,9 @@ function calcWorkTime(amount: number, monthlyIncome: number, hoursPerDay: number
 }
 
 const WORK_CONFIG_KEY = 'capital_work_config';
+const SCHEDULES_KEY = 'capital_expense_schedules';
+function loadCachedSchedules(): ExpenseScheduleItem[] { try { const raw=localStorage.getItem(SCHEDULES_KEY); const parsed=raw?JSON.parse(raw):[]; return Array.isArray(parsed)?parsed:[]; } catch { return []; } }
+function cacheSchedules(items: ExpenseScheduleItem[]) { try{localStorage.setItem(SCHEDULES_KEY,JSON.stringify(items));}catch{} }
 function loadWorkConfig() {
   try {
     const raw = localStorage.getItem(WORK_CONFIG_KEY);
@@ -79,7 +82,7 @@ const defaultForm = {
 };
 
 export default function ExpenseScheduleManager() {
-  const [items, setItems] = useState<ExpenseScheduleItem[]>([]);
+  const [items, setItems] = useState<ExpenseScheduleItem[]>(loadCachedSchedules);
   const [form, setForm] = useState(defaultForm);
   const [loading, setLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().slice(0, 10));
@@ -110,7 +113,12 @@ export default function ExpenseScheduleManager() {
     try {
       setLoading(true);
       const data = await apiService.getExpenseSchedules();
-      setItems(Array.isArray(data) ? data : []);
+      const apiItems = Array.isArray(data) ? data : [];
+      const cached = loadCachedSchedules();
+      const map = new Map(cached.map(i=>[i.id,i]));
+      apiItems.forEach((i:any)=>map.set(i.id,i));
+      const merged = Array.from(map.values());
+      setItems(merged); cacheSchedules(merged);
     } catch (error) {
       console.error('Erro ao carregar agenda:', error);
     } finally {
@@ -234,6 +242,7 @@ export default function ExpenseScheduleManager() {
     event.preventDefault();
     if (!form.title || !form.amount || !form.next_due_date) return;
 
+    const localItem: ExpenseScheduleItem = { id: crypto.randomUUID(), title: form.title, amount: Number(form.amount), category_id: form.category_id || undefined, type: form.type, frequency: form.frequency, next_due_date: form.next_due_date, description: form.description || undefined, is_active: form.is_active };
     try {
       await apiService.createExpenseSchedule({
         title: form.title,
@@ -250,7 +259,9 @@ export default function ExpenseScheduleManager() {
       await loadSchedules();
       await loadTransactions();
     } catch (error) {
-      console.error('Erro ao salvar agenda:', error);
+      console.warn('API indisponível; salvando agenda neste aparelho:', error);
+      setItems(current=>{ const next=[...current,localItem]; cacheSchedules(next); return next; });
+      setForm(defaultForm); setSelectedDate(localItem.next_due_date);
     }
   };
 
@@ -260,24 +271,14 @@ export default function ExpenseScheduleManager() {
       return;
     }
 
-    try {
-      await apiService.deleteExpenseSchedule(item.id);
-      await loadSchedules();
-    } catch (error) {
-      console.error('Erro ao remover agenda:', error);
-    }
+    setItems(current=>{ const next=current.filter(i=>i.id!==item.id); cacheSchedules(next); return next; });
+    try { await apiService.deleteExpenseSchedule(item.id); } catch (error) { console.warn('Removido localmente; API indisponível:', error); }
   };
 
   const handleAdvance = async (schedule: ExpenseScheduleItem) => {
-    try {
-      await apiService.updateExpenseSchedule({
-        id: schedule.id,
-        next_due_date: calculateNextDueDate(schedule.next_due_date, schedule.frequency),
-      });
-      await loadSchedules();
-    } catch (error) {
-      console.error('Erro ao avançar agenda:', error);
-    }
+    const nextDate = calculateNextDueDate(schedule.next_due_date, schedule.frequency);
+    setItems(current=>{ const next=current.map(i=>i.id===schedule.id?{...i,next_due_date:nextDate}:i); cacheSchedules(next); return next; });
+    try { await apiService.updateExpenseSchedule({ id: schedule.id, next_due_date: nextDate }); } catch (error) { console.warn('Avançado localmente; API indisponível:', error); }
   };
 
   const goToToday = () => {

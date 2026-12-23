@@ -263,8 +263,13 @@ export function InvestmentProvider({ children }: { children: React.ReactNode }) 
               createdAt: it.created_at,
               updatedAt: it.updated_at,
             }));
-            dispatch({ type: 'LOAD_INVESTMENTS', payload: mapped });
-            saveDemoData(mapped);
+            let localItems: Investment[] = [];
+            try { localItems = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch {}
+            const itemMap = new Map(localItems.map(i=>[i.id,i]));
+            mapped.forEach(i=>{ const local=itemMap.get(i.id); if(!local || new Date(i.updatedAt)>=new Date(local.updatedAt)) itemMap.set(i.id,{...i,goalAllocations:local?.goalAllocations}); });
+            const merged = Array.from(itemMap.values());
+            dispatch({ type: 'LOAD_INVESTMENTS', payload: merged });
+            saveDemoData(merged);
             return;
           }
         }

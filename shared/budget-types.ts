@@ -42,49 +42,49 @@ export interface BudgetSummary {
 export const DEFAULT_BUDGET_CATEGORIES = [
   {
     name: 'Gastos Fixos',
-    icon: '🏠',
+    icon: 'home',
     color: '#ef4444',
     description: 'Aluguel, condomínio, financiamentos, etc.'
   },
   {
     name: 'Alimentação',
-    icon: '🍽️',
+    icon: 'utensils',
     color: '#f59e0b',
     description: 'Supermercado, restaurantes, delivery'
   },
   {
     name: 'Transporte',
-    icon: '🚗',
+    icon: 'car',
     color: '#3b82f6',
     description: 'Combustível, transporte público, manutenção'
   },
   {
     name: 'Lazer',
-    icon: '🎮',
+    icon: 'gamepad',
     color: '#8b5cf6',
     description: 'Cinema, jogos, viagens, entretenimento'
   },
   {
     name: 'Educação',
-    icon: '📚',
+    icon: 'book',
     color: '#06b6d4',
     description: 'Cursos, livros, materiais educativos'
   },
   {
     name: 'Saúde',
-    icon: '⚕️',
+    icon: 'heart-pulse',
     color: '#10b981',
     description: 'Plano de saúde, medicamentos, consultas'
   },
   {
     name: 'Emergência',
-    icon: '🚨',
+    icon: 'shield-alert',
     color: '#dc2626',
     description: 'Gastos inesperados e emergenciais'
   },
   {
     name: 'Investimentos',
-    icon: '💰',
+    icon: 'wallet',
     color: '#059669',
     description: 'Aplicações, poupança, ações'
   }

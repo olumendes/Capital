@@ -28,12 +28,14 @@ import {
   CircleDollarSign,
   TrendingUp,
   TrendingDown,
-  Wallet
+  Wallet,
+  Check,
 } from 'lucide-react';
 import { Alert, AlertDescription } from './ui/alert';
 import { format, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '../lib/utils';
+import Icon from './ui/Icon';
 
 interface TransactionListProps {
   showFilters?: boolean;
@@ -360,7 +362,7 @@ export default function TransactionList({ showFilters = true }: TransactionListP
   };
 
   const getSourceBadge = (source: string) => {
-    if (source === 'pierre') return <Badge variant="outline" className="bg-purple-100 text-purple-800 dark:bg-purple-500/10 dark:text-purple-200 border-purple-200 dark:border-purple-400/40">Pierre</Badge>;
+    if (source === 'pierre') return <Badge variant="outline" className="bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:bg-purple-500/10 dark:text-purple-200 border-purple-200 dark:border-purple-400/40">Pierre</Badge>;
     if (source === 'import') return <Badge variant="outline">Importado</Badge>;
     return null;
   };
@@ -511,7 +513,7 @@ export default function TransactionList({ showFilters = true }: TransactionListP
                       <SelectItem value="all">Todas</SelectItem>
                       {categories.map((category) => (
                         <SelectItem key={category.id} value={category.id}>
-                          {category.icon} {category.name}
+                          <span className="inline-flex items-center gap-1.5"><Icon name={category.icon} size={14} /> {category.name}</span>
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -588,7 +590,7 @@ export default function TransactionList({ showFilters = true }: TransactionListP
                 size="sm"
                 onClick={() => setShowPierreTransactions(!showPierreTransactions)}
               >
-                {showPierreTransactions ? '✓' : ''} Incluir Pierre
+                {showPierreTransactions ? <Check className="h-4 w-4" /> : null} Incluir Pierre
               </Button>
               {pierreLoading && (
                 <Button variant="outline" disabled>
@@ -711,7 +713,7 @@ export default function TransactionList({ showFilters = true }: TransactionListP
                     <div className="flex items-center gap-3 flex-1">
                       <div className="flex-shrink-0">
                         {category?.icon ? (
-                          <span className="text-xl">{category.icon}</span>
+                          <Icon name={category.icon} size={20} />
                         ) : (
                           <CircleDollarSign className="h-5 w-5 text-muted-foreground" />
                         )}
@@ -721,7 +723,7 @@ export default function TransactionList({ showFilters = true }: TransactionListP
                         <div className="flex flex-wrap items-center gap-2 mt-1">
                           <Badge
                             variant={transaction.type === 'receita' || transaction.type === 'CREDIT' ? 'default' : 'secondary'}
-                            className={transaction.type === 'receita' || transaction.type === 'CREDIT' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}
+                            className={transaction.type === 'receita' || transaction.type === 'CREDIT' ? 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200' : 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200'}
                           >
                             {category?.name || transaction.categoryName || transaction.category}
                           </Badge>

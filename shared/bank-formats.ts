@@ -32,7 +32,7 @@ export const BANK_FORMATS: BankFormat[] = [
       ['03/06/2025', '-85,50', 'abc123', 'Uber Trip Help.u'],
       ['04/06/2025', '300,00', 'def456', 'Transferência recebida pelo Pix'],
     ],
-    icon: '🏦'
+    icon: 'landmark'
   },
   {
     id: 'nubank',
@@ -50,7 +50,7 @@ export const BANK_FORMATS: BankFormat[] = [
       ['2025-06-10', 'Pagamento recebido', '-1591.93'],
       ['2025-06-15', 'Drogaria Araujo', '56.96'],
     ],
-    icon: '💜'
+    icon: 'circle'
   },
   {
     id: 'itau',
@@ -67,7 +67,7 @@ export const BANK_FORMATS: BankFormat[] = [
       ['01/06/2025', 'PIX RECEBIDO', '500,00', '2.300,50'],
       ['02/06/2025', 'COMPRA CARTAO', '-85,30', '2.215,20'],
     ],
-    icon: '🔶'
+    icon: 'diamond'
   },
   {
     id: 'bradesco',
@@ -84,7 +84,7 @@ export const BANK_FORMATS: BankFormat[] = [
       ['01/06/2025', 'TRANSFERENCIA RECEBIDA', '800,00', '1.500,00'],
       ['02/06/2025', 'DEBITO AUTOMATICO', '-120,00', '1.380,00'],
     ],
-    icon: '🔴'
+    icon: 'circle'
   },
   {
     id: 'inter',
@@ -102,7 +102,7 @@ export const BANK_FORMATS: BankFormat[] = [
       ['02/06/2025', 'Compra no débito - Supermercado', '-45,90', '1.204,10'],
       ['03/06/2025', 'TED Recebida - Maria Santos', '500,00', '1.704,10'],
     ],
-    icon: '🧡'
+    icon: 'circle'
   },
   {
     id: 'c6',
@@ -119,7 +119,7 @@ export const BANK_FORMATS: BankFormat[] = [
       ['01/06/2025', 'Uber', 'Transporte', '-25,50'],
       ['02/06/2025', 'Salário', 'Receita', '3000,00'],
     ],
-    icon: '⚫'
+    icon: 'circle'
   },
   {
     id: 'recargapay',
@@ -138,7 +138,7 @@ export const BANK_FORMATS: BankFormat[] = [
       ['20/06/2025', 'Uber Uber Trip Help.u', '- R$ 21,63'],
       ['10/06/2025', 'Pagamento Da Fatura', '+ R$ 232,75'],
     ],
-    icon: '🔷'
+    icon: 'diamond'
   }
 ];
 

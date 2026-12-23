@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import Icon from './ui/Icon';
 
 interface OpenFinanceManagerProps {
   children: React.ReactNode;
@@ -72,9 +73,9 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
     try {
       const result = await syncProvider(provider);
       setSyncResults(prev => ({ ...prev, [provider]: result }));
-      alert(`✅ Sincronização concluída!\n${result.transactionsImported} transações importadas`);
+      alert(`Sincronização concluída!\n${result.transactionsImported} transações importadas`);
     } catch (error) {
-      alert(`❌ Erro na sincronização: ${error}`);
+      alert(`Erro na sincronização: ${error}`);
     }
   };
 
@@ -119,7 +120,7 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
               </AlertDescription>
             </Alert>
 
-            <Alert className={environmentInfo.isProduction ? "border-green-200 bg-green-50" : "border-orange-200 bg-orange-50"}>
+            <Alert className={environmentInfo.isProduction ? "border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/40" : "border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-950/40"}>
               <div className="flex items-start gap-2">
                 {environmentInfo.isProduction ? <Globe className="h-4 w-4 text-green-600" /> : <Settings className="h-4 w-4 text-orange-600" />}
                 <div>
@@ -153,7 +154,7 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="text-2xl">{provider.icon}</span>
+                        <Icon name={provider.icon} size={24} />
                         <div>
                           <CardTitle className="text-lg">{provider.name}</CardTitle>
                           <CardDescription className="text-sm">
@@ -162,7 +163,7 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
                         </div>
                       </div>
                       {isConnected && (
-                        <Badge className="bg-green-100 text-green-800">
+                        <Badge className="bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200">
                           <CheckCircle className="h-3 w-3 mr-1" />
                           Conectado
                         </Badge>
@@ -173,7 +174,7 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
                   <CardContent className="space-y-4">
                     {/* Permissões */}
                     <div>
-                      <p className="text-xs font-medium text-gray-600 mb-2">Permissões:</p>
+                      <p className="text-xs font-medium text-muted-foreground mb-2">Permissões:</p>
                       <div className="flex flex-wrap gap-1">
                         {provider.permissions.map((permission) => (
                           <Badge key={permission} variant="outline" className="text-xs">
@@ -199,7 +200,7 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
                         
                         {/* Lista de Contas */}
                         {providerAccounts.length > 0 && (
-                          <div className="bg-gray-50 rounded p-2">
+                          <div className="bg-muted/50 rounded p-2">
                             <p className="text-xs font-medium mb-1">Contas:</p>
                             {providerAccounts.map((account) => (
                               <div key={account.id} className="flex items-center justify-between text-xs">
@@ -275,7 +276,7 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
 
                     {/* Avisos */}
                     {!isConnected && (
-                      <Alert className={environmentInfo.isProduction ? "border-blue-200 bg-blue-50" : ""}>
+                      <Alert className={environmentInfo.isProduction ? "border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40" : ""}>
                         <AlertCircle className="h-4 w-4" />
                         <AlertDescription className="text-xs">
                           {environmentInfo.isProduction
@@ -303,17 +304,17 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
                   <div>
                     <p className="text-2xl font-bold text-blue-600">{connections.length}</p>
-                    <p className="text-sm text-gray-600">Bancos Conectados</p>
+                    <p className="text-sm text-muted-foreground">Bancos Conectados</p>
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-green-600">{accounts.length}</p>
-                    <p className="text-sm text-gray-600">Contas Vinculadas</p>
+                    <p className="text-sm text-muted-foreground">Contas Vinculadas</p>
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-purple-600">
                       {Object.values(syncResults).reduce((sum, result) => sum + (result?.transactionsImported || 0), 0)}
                     </p>
-                    <p className="text-sm text-gray-600">Transações Importadas</p>
+                    <p className="text-sm text-muted-foreground">Transações Importadas</p>
                   </div>
                 </div>
               </CardContent>

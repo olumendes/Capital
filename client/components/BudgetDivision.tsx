@@ -15,13 +15,13 @@ import {
   Edit2,
   Trash2,
   Target,
-  Coins,
   PieChart,
   Landmark
 } from 'lucide-react';
 import BudgetCategoryForm from './BudgetCategoryForm';
 import BudgetAllocationModal from './BudgetAllocationModal';
 import BudgetMonthlySummary from './BudgetMonthlySummary';
+import Icon from './ui/Icon';
 import { useToast } from '../hooks/use-toast';
 import { useBudgetNotifications } from '../hooks/useBudgetNotifications';
 
@@ -58,9 +58,9 @@ export default function BudgetDivision() {
 
   const getStatusColor = (status: 'ok' | 'warning' | 'exceeded') => {
     switch (status) {
-      case 'ok': return 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700';
-      case 'warning': return 'text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-700';
-      case 'exceeded': return 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700';
+      case 'ok': return 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-950/40 dark:bg-green-900/20 border-green-200 dark:border-green-800 dark:border-green-700';
+      case 'warning': return 'text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-950/40 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800 dark:border-yellow-700';
+      case 'exceeded': return 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 dark:bg-red-900/20 border-red-200 dark:border-red-800 dark:border-red-700';
     }
   };
 
@@ -186,7 +186,7 @@ export default function BudgetDivision() {
                   R$ {Math.abs(summary.totalRemaining).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                 </p>
               </div>
-              <div className={`p-2 rounded-full ${summary.totalRemaining >= 0 ? 'bg-green-100 dark:bg-green-900/40' : 'bg-red-100 dark:bg-red-900/40'}`}>
+              <div className={`p-2 rounded-full ${summary.totalRemaining >= 0 ? 'bg-green-100 dark:bg-green-900/40 dark:bg-green-900/40' : 'bg-red-100 dark:bg-red-900/40 dark:bg-red-900/40'}`}>
                 {summary.totalRemaining >= 0 ? 
                   <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" /> : 
                   <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" />
@@ -218,9 +218,9 @@ export default function BudgetDivision() {
 
       {/* Alertas de estouro */}
       {summary.categoriesExceeded > 0 && (
-        <Alert className="border-red-200 dark:border-red-700 bg-red-50 dark:bg-red-900/20">
+        <Alert className="border-red-200 dark:border-red-800 dark:border-red-700 bg-red-50 dark:bg-red-950/40 dark:bg-red-900/20">
           <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400" />
-          <AlertDescription className="text-red-800 dark:text-red-300">
+          <AlertDescription className="text-red-800 dark:text-red-200 dark:text-red-300">
             <strong>{summary.categoriesExceeded}</strong> categor{summary.categoriesExceeded > 1 ? 'ias estouraram' : 'ia estourou'} o orçamento mensal!
           </AlertDescription>
         </Alert>
@@ -240,7 +240,7 @@ export default function BudgetDivision() {
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2">
                   <div className="rounded-full p-2" style={{ backgroundColor: `${categoryStatus.category.color}20` }}>
-                    <Coins className="h-4 w-4" style={{ color: categoryStatus.category.color }} />
+                    <Icon name={categoryStatus.category.icon} size={16} style={{ color: categoryStatus.category.color }} />
                   </div>
                   <div>
                     <CardTitle className="text-lg">{categoryStatus.category.name}</CardTitle>
@@ -266,7 +266,7 @@ export default function BudgetDivision() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
+                    className="h-8 w-8 p-0 text-red-600 hover:text-red-700 dark:text-red-300 hover:bg-red-50 dark:bg-red-950/40 dark:hover:bg-red-950/40"
                     onClick={() => handleDeleteCategory(categoryStatus.category.id, categoryStatus.category.name)}
                   >
                     <Trash2 className="h-3 w-3" />

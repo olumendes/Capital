@@ -147,25 +147,25 @@ export default function GoalAllocationModal({ children, open, onOpenChange }: Go
 
         {goals.length === 0 ? (
           <div className="text-center py-8">
-            <p className="text-gray-600">Nenhum objetivo ativo encontrado.</p>
-            <p className="text-sm text-gray-500 mt-1">Crie objetivos na aba "Objetivos" primeiro.</p>
+            <p className="text-muted-foreground">Nenhum objetivo ativo encontrado.</p>
+            <p className="text-sm text-muted-foreground mt-1">Crie objetivos na aba "Objetivos" primeiro.</p>
           </div>
         ) : (
           <>
             {/* Saldo Atual */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+            <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-lg p-3 mb-4">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-blue-900">Saldo Total (com investimentos e FGTS):</span>
-                  <span className="text-lg font-bold text-blue-900">{formatCurrency(totalWithFGTS)}</span>
+                  <span className="text-sm font-medium text-blue-900 dark:text-blue-100">Saldo Total (com investimentos e FGTS):</span>
+                  <span className="text-lg font-bold text-blue-900 dark:text-blue-100">{formatCurrency(totalWithFGTS)}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-blue-900">Saldo Regular:</span>
-                  <span className="text-base text-blue-900">{formatCurrency(availableBalance)}</span>
+                  <span className="text-sm font-medium text-blue-900 dark:text-blue-100">Saldo Regular:</span>
+                  <span className="text-base text-blue-900 dark:text-blue-100">{formatCurrency(availableBalance)}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-blue-900">FGTS Disponível:</span>
-                  <span className="text-base text-blue-900">{formatCurrency(availableFGTS)}</span>
+                  <span className="text-sm font-medium text-blue-900 dark:text-blue-100">FGTS Disponível:</span>
+                  <span className="text-base text-blue-900 dark:text-blue-100">{formatCurrency(availableFGTS)}</span>
                 </div>
               </div>
             </div>
@@ -187,7 +187,7 @@ export default function GoalAllocationModal({ children, open, onOpenChange }: Go
                             <span className="text-lg"><Icon name={category?.icon || 'target'} /></span>
                             <div className="flex-1 min-w-0">
                               <p className="font-medium truncate">{goal.name}</p>
-                              <div className="flex items-center gap-2 text-xs text-gray-500">
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                 <span>{formatCurrency(goal.currentAmount)} / {formatCurrency(goal.targetAmount)}</span>
                                 <span>({goal.progressPercent.toFixed(1)}%)</span>
                                 <span className="text-orange-600">
@@ -210,11 +210,11 @@ export default function GoalAllocationModal({ children, open, onOpenChange }: Go
                     type="checkbox"
                     checked={allocateFromFGTS}
                     onChange={(e) => setAllocateFromFGTS(e.target.checked)}
-                    className="w-4 h-4 rounded border-gray-300"
+                    className="w-4 h-4 rounded border-input"
                   />
                   <span className="text-sm font-medium">Alocar do FGTS</span>
                   {fgtsBalance > 0 && (
-                    <span className="text-xs text-gray-500">({formatCurrency(fgtsBalance)})</span>
+                    <span className="text-xs text-muted-foreground">({formatCurrency(fgtsBalance)})</span>
                   )}
                 </Label>
               </div>
@@ -232,7 +232,7 @@ export default function GoalAllocationModal({ children, open, onOpenChange }: Go
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="Ex: 500,00"
                 />
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-muted-foreground">
                   {allocateFromFGTS
                     ? `FGTS Disponível: ${formatCurrency(availableFGTS)}`
                     : `Saldo Disponível: ${formatCurrency(availableBalance)}`
@@ -252,59 +252,59 @@ export default function GoalAllocationModal({ children, open, onOpenChange }: Go
                   const isOverAllocation = allocationAmount > currentBalance;
                   
                   return (
-                    <div className={`border rounded-lg p-3 ${isOverAllocation ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'}`}>
-                      <h4 className={`font-medium mb-2 ${isOverAllocation ? 'text-red-900' : 'text-green-900'}`}>
+                    <div className={`border rounded-lg p-3 ${isOverAllocation ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800' : 'bg-green-50 dark:bg-green-950/40 border-green-200 dark:border-green-800'}`}>
+                      <h4 className={`font-medium mb-2 ${isOverAllocation ? 'text-red-900 dark:text-red-100' : 'text-green-900 dark:text-green-100'}`}>
                         Preview da Operação
                       </h4>
                       
                       {isOverAllocation ? (
-                        <p className="text-red-800 text-sm font-medium flex items-center gap-2">
+                        <p className="text-red-800 dark:text-red-200 text-sm font-medium flex items-center gap-2">
                           <AlertTriangle className="h-4 w-4" /> Valor superior ao saldo disponível!
                         </p>
                       ) : (
                         <div className="space-y-2 text-sm">
                           {/* Saldo */}
-                          <div className="flex justify-between text-blue-800">
+                          <div className="flex justify-between text-blue-800 dark:text-blue-200">
                             <span>Seu saldo atual:</span>
                             <span>{formatCurrency(currentBalance)}</span>
                           </div>
-                          <div className="flex justify-between text-blue-800">
+                          <div className="flex justify-between text-blue-800 dark:text-blue-200">
                             <span>- Valor a transferir:</span>
                             <span>-{formatCurrency(allocationAmount)}</span>
                           </div>
-                          <div className="flex justify-between font-medium text-blue-900 border-t border-green-300 pt-1">
+                          <div className="flex justify-between font-medium text-blue-900 dark:text-blue-100 border-t border-green-300 pt-1">
                             <span>= Novo saldo:</span>
                             <span>{formatCurrency(newBalance)}</span>
                           </div>
                           
                           <div className="border-t border-green-300 pt-2 mt-2">
                             {/* Objetivo */}
-                            <div className="flex justify-between text-green-800">
+                            <div className="flex justify-between text-green-800 dark:text-green-200">
                               <span>Objetivo atual:</span>
                               <span>{formatCurrency(goal.currentAmount)}</span>
                             </div>
-                            <div className="flex justify-between text-green-800">
+                            <div className="flex justify-between text-green-800 dark:text-green-200">
                               <span>+ Transferência:</span>
                               <span>+{formatCurrency(allocationAmount)}</span>
                             </div>
-                            <div className="flex justify-between font-medium text-green-900 border-t border-green-300 pt-1">
+                            <div className="flex justify-between font-medium text-green-900 dark:text-green-100 border-t border-green-300 pt-1">
                               <span>= Novo valor objetivo:</span>
                               <span>{formatCurrency(newGoalAmount)}</span>
                             </div>
-                            <div className="flex justify-between text-green-800 mt-1">
+                            <div className="flex justify-between text-green-800 dark:text-green-200 mt-1">
                               <span>Novo progresso:</span>
                               <span>{newProgress.toFixed(1)}%</span>
                             </div>
                             
                             {newProgress >= 100 && (
-                              <p className="text-green-700 font-medium mt-2 text-center">
+                              <p className="text-green-700 dark:text-green-300 font-medium mt-2 text-center">
                                 Objetivo será concluído!
                               </p>
                             )}
                           </div>
 
-                          <div className="bg-yellow-50 border border-yellow-200 rounded p-2 mt-2">
-                            <p className="text-xs text-yellow-800 flex items-center gap-2">
+                          <div className="bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-200 dark:border-yellow-800 rounded p-2 mt-2">
+                            <p className="text-xs text-yellow-800 dark:text-yellow-200 flex items-center gap-2">
                               <Icon name="dollar-sign" /> <strong>{formatCurrency(allocationAmount)}</strong> será direcionado para <strong>"{goal.name}"</strong>
                               <br />
                               <small className="text-yellow-600">

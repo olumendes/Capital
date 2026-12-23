@@ -1,5 +1,6 @@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { TrendingDown } from 'lucide-react';
 
 interface TrendData {
   date: string;
@@ -17,7 +18,7 @@ interface TrendLineChartProps {
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-white p-3 border rounded-lg shadow-lg">
+      <div className="bg-card p-3 border rounded-lg shadow-lg">
         <p className="font-medium mb-2">{label}</p>
         {payload.map((entry: any, index: number) => (
           <p key={index} style={{ color: entry.color }} className="text-sm">
@@ -56,9 +57,9 @@ export default function TrendLineChart({
           <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent className="flex items-center justify-center h-64">
-          <div className="text-center text-gray-500">
-            <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
-              📉
+          <div className="text-center text-muted-foreground">
+            <div className="w-16 h-16 mx-auto mb-4 bg-muted rounded-full flex items-center justify-center">
+              <TrendingDown className="h-8 w-8" />
             </div>
             <p>Nenhum dado disponível</p>
             <p className="text-sm">Adicione algumas transações para ver a tendência</p>

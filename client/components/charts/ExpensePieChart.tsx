@@ -45,15 +45,15 @@ const CustomTooltip = ({ active, payload }: any) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
     return (
-      <div className="bg-white p-3 border rounded-lg shadow-lg">
+      <div className="bg-card p-3 border rounded-lg shadow-lg">
         <p className="font-medium">{data.name}</p>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted-foreground">
           Valor: {new Intl.NumberFormat('pt-BR', {
             style: 'currency',
             currency: 'BRL'
           }).format(data.value)}
         </p>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted-foreground">
           Porcentagem: {data.percentage.toFixed(1)}%
         </p>
       </div>
@@ -75,9 +75,9 @@ export default function ExpensePieChart({
           <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent className="flex items-center justify-center h-64">
-          <div className="text-center text-gray-500">
-            <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
-              <PieChartIcon className="h-8 w-8 text-gray-500" />
+          <div className="text-center text-muted-foreground">
+            <div className="w-16 h-16 mx-auto mb-4 bg-muted rounded-full flex items-center justify-center">
+              <PieChartIcon className="h-8 w-8 text-muted-foreground" />
             </div>
             <p>Nenhum dado disponível</p>
             <p className="text-sm">Adicione algumas despesas para ver o gráfico</p>

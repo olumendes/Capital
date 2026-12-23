@@ -20,6 +20,7 @@ import {
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import Icon from './ui/Icon';
 
 export default function InvestmentsTab() {
   const { 
@@ -47,7 +48,7 @@ export default function InvestmentsTab() {
   const getPerformanceColor = (percent: number) => {
     if (percent > 0) return 'text-green-600';
     if (percent < 0) return 'text-red-600';
-    return 'text-gray-600';
+    return 'text-muted-foreground';
   };
 
   const getPerformanceBadgeVariant = (percent: number) => {
@@ -62,7 +63,7 @@ export default function InvestmentsTab() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold">Investimentos</h2>
-          <p className="text-gray-600">Acompanhe a rentabilidade dos seus investimentos</p>
+          <p className="text-muted-foreground">Acompanhe a rentabilidade dos seus investimentos</p>
         </div>
         <div className="flex gap-2 w-full sm:w-auto">
           <Button
@@ -120,7 +121,7 @@ export default function InvestmentsTab() {
 
       {/* Last Update Info */}
       {lastQuoteUpdate && (
-        <div className="text-sm text-gray-500 text-center">
+        <div className="text-sm text-muted-foreground text-center">
           Última atualização: {format(new Date(lastQuoteUpdate), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
         </div>
       )}
@@ -129,9 +130,9 @@ export default function InvestmentsTab() {
       {investments.length === 0 ? (
         <Card className="text-center py-12">
           <CardContent>
-            <Wallet className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+            <Wallet className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
             <h3 className="text-lg font-medium mb-2">Nenhum investimento cadastrado</h3>
-            <p className="text-gray-600 mb-4">
+            <p className="text-muted-foreground mb-4">
               Comece adicionando seus primeiros investimentos para acompanhar a rentabilidade
             </p>
             <InvestmentForm open={showAddForm} onOpenChange={setShowAddForm}>
@@ -185,20 +186,20 @@ export default function InvestmentsTab() {
                 <CardContent className="space-y-3">
                   {/* Current Value */}
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600">Valor Atual:</span>
+                    <span className="text-sm text-muted-foreground">Valor Atual:</span>
                     <span className="font-medium">{formatCurrency(currentValue)}</span>
                   </div>
                   
                   {/* Purchase Info */}
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600">Investido:</span>
+                    <span className="text-sm text-muted-foreground">Investido:</span>
                     <span className="text-sm">{formatCurrency(investment.quantity * investment.purchasePrice)}</span>
                   </div>
                   
                   {/* Performance */}
                   <div className="space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-600">Performance:</span>
+                      <span className="text-sm text-muted-foreground">Performance:</span>
                       <div className="flex items-center gap-2">
                         <Badge variant={getPerformanceBadgeVariant(profitLossPercent)}>
                           {profitLossPercent >= 0 ? <TrendingUp className="h-3 w-3 mr-1" /> : <TrendingDown className="h-3 w-3 mr-1" />}
@@ -208,7 +209,7 @@ export default function InvestmentsTab() {
                     </div>
                     
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-600">Lucro/Prejuízo:</span>
+                      <span className="text-sm text-muted-foreground">Lucro/Prejuízo:</span>
                       <span className={`font-medium ${getPerformanceColor(profitLoss)}`}>
                         {formatCurrency(profitLoss)}
                       </span>
@@ -218,14 +219,14 @@ export default function InvestmentsTab() {
                   {/* Current Price */}
                   {investment.currentPrice && (
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-600">Preço Atual:</span>
+                      <span className="text-sm text-muted-foreground">Preço Atual:</span>
                       <span className="text-sm">{formatCurrency(investment.currentPrice)} / {option?.unit}</span>
                     </div>
                   )}
                   
                   {/* Purchase Date */}
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600">Data Compra:</span>
+                    <span className="text-sm text-muted-foreground">Data Compra:</span>
                     <span className="text-sm">
                       {format(new Date(investment.purchaseDate), 'dd/MM/yyyy', { locale: ptBR })}
                     </span>
@@ -233,16 +234,16 @@ export default function InvestmentsTab() {
 
                   {/* Goal Allocations */}
                   {investment.goalAllocations && investment.goalAllocations.length > 0 && (
-                    <div className="bg-orange-50 border border-orange-200 rounded p-2">
-                      <p className="text-xs font-medium text-orange-800 mb-1">Alocado para objetivos:</p>
+                    <div className="bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800 rounded p-2">
+                      <p className="text-xs font-medium text-orange-800 dark:text-orange-200 mb-1">Alocado para objetivos:</p>
                       {investment.goalAllocations.map((allocation, index) => (
-                        <div key={index} className="flex justify-between items-center text-xs text-orange-700">
+                        <div key={index} className="flex justify-between items-center text-xs text-orange-700 dark:text-orange-300">
                           <span className="truncate">{allocation.goalName}</span>
                           <span className="font-medium">{formatCurrency(allocation.allocatedAmount)}</span>
                         </div>
                       ))}
                       <div className="border-t border-orange-300 mt-1 pt-1">
-                        <div className="flex justify-between items-center text-xs font-medium text-orange-800">
+                        <div className="flex justify-between items-center text-xs font-medium text-orange-800 dark:text-orange-200">
                           <span>Total alocado:</span>
                           <span>
                             {formatCurrency(
@@ -256,7 +257,7 @@ export default function InvestmentsTab() {
                   
                   {/* Performance Progress Bar */}
                   <div className="space-y-1">
-                    <div className="flex justify-between text-xs text-gray-500">
+                    <div className="flex justify-between text-xs text-muted-foreground">
                       <span>Performance</span>
                       <span>{formatPercent(profitLossPercent)}</span>
                     </div>
@@ -276,19 +277,19 @@ export default function InvestmentsTab() {
       {investments.length > 1 && (summary.bestPerformer || summary.worstPerformer) && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {summary.bestPerformer && (
-            <Card className="border-green-200 bg-green-50">
+            <Card className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/40">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg text-green-800 flex items-center gap-2">
+                <CardTitle className="text-lg text-green-800 dark:text-green-200 flex items-center gap-2">
                   <TrendingUp className="h-5 w-5" />
                   Melhor Performance
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-2xl">{getInvestmentOption(summary.bestPerformer.type)?.icon}</span>
+                  <Icon name={getInvestmentOption(summary.bestPerformer.type)?.icon} size={24} />
                   <div>
                     <p className="font-medium">{summary.bestPerformer.name}</p>
-                    <p className="text-sm text-green-700">
+                    <p className="text-sm text-green-700 dark:text-green-300">
                       {formatPercent(summary.bestPerformer.profitLossPercent || 0)}
                     </p>
                   </div>
@@ -298,19 +299,19 @@ export default function InvestmentsTab() {
           )}
           
           {summary.worstPerformer && (
-            <Card className="border-red-200 bg-red-50">
+            <Card className="border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg text-red-800 flex items-center gap-2">
+                <CardTitle className="text-lg text-red-800 dark:text-red-200 flex items-center gap-2">
                   <TrendingDown className="h-5 w-5" />
                   Pior Performance
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-2xl">{getInvestmentOption(summary.worstPerformer.type)?.icon}</span>
+                  <Icon name={getInvestmentOption(summary.worstPerformer.type)?.icon} size={24} />
                   <div>
                     <p className="font-medium">{summary.worstPerformer.name}</p>
-                    <p className="text-sm text-red-700">
+                    <p className="text-sm text-red-700 dark:text-red-300">
                       {formatPercent(summary.worstPerformer.profitLossPercent || 0)}
                     </p>
                   </div>

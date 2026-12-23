@@ -162,7 +162,7 @@ export function GoalsProvider({ children }: { children: React.ReactNode }) {
 
 
   const addGoal = useCallback((goalData: Omit<Goal, 'id' | 'createdAt' | 'updatedAt'>) => {
-    console.log('📌 addGoal called with:', goalData);
+    console.log('addGoal called with:', goalData);
 
     (async () => {
       try {
@@ -174,11 +174,11 @@ export function GoalsProvider({ children }: { children: React.ReactNode }) {
           description: goalData.description,
           image_url: goalData.imageUrl,
         };
-        console.log('📤 Sending to API:', goalPayload);
+        console.log('Sending to API:', goalPayload);
 
         const created = await apiService.createGoal(goalPayload);
 
-        console.log('🎉 Goal created from API:', created);
+        console.log('Goal created from API:', created);
 
         const goal: Goal = {
           id: created.id,
@@ -193,11 +193,11 @@ export function GoalsProvider({ children }: { children: React.ReactNode }) {
           updatedAt: created.updated_at
         };
 
-        console.log('✅ Dispatching goal to state:', goal);
+        console.log('Dispatching goal to state:', goal);
         dispatch({ type: 'ADD_GOAL', payload: goal });
       } catch (e) {
-        console.error('❌ Failed to create goal in API:', e);
-        console.log('💾 Falling back to localStorage');
+        console.error('Failed to create goal in API:', e);
+        console.log('Falling back to localStorage');
 
         const local: Goal = {
           ...goalData,

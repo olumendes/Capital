@@ -62,10 +62,10 @@ export function PierreDebug() {
   };
 
   return (
-    <Card className="border-orange-300 bg-orange-50">
+    <Card className="border-orange-300 bg-orange-50 dark:bg-orange-950/40">
       <CardHeader>
-        <CardTitle className="text-orange-900"><Icon name="bug" className="inline mr-2" /> Debug Pierre Finance</CardTitle>
-        <CardDescription className="text-orange-800">
+        <CardTitle className="text-orange-900 dark:text-orange-100"><Icon name="bug" className="inline mr-2" /> Debug Pierre Finance</CardTitle>
+        <CardDescription className="text-orange-800 dark:text-orange-200">
           Use esses botões para verificar os dados retornados da API
         </CardDescription>
       </CardHeader>
@@ -98,13 +98,13 @@ export function PierreDebug() {
         </div>
 
         {error && (
-          <div className="p-3 bg-red-100 border border-red-300 rounded text-red-800 text-sm">
+          <div className="p-3 bg-red-100 dark:bg-red-900/40 border border-red-300 rounded text-red-800 dark:text-red-200 text-sm">
             <strong>Erro:</strong> {error}
           </div>
         )}
 
         {debugData && (
-          <div className="p-3 bg-white border border-gray-200 rounded overflow-auto max-h-96">
+          <div className="p-3 bg-card border border-border rounded overflow-auto max-h-96">
             <pre className="text-xs font-mono whitespace-pre-wrap break-words">
               {JSON.stringify(debugData, null, 2)}
             </pre>
@@ -112,7 +112,7 @@ export function PierreDebug() {
         )}
 
         {loading && (
-          <div className="text-sm text-gray-600">Carregando...</div>
+          <div className="text-sm text-muted-foreground">Carregando...</div>
         )}
       </CardContent>
     </Card>

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import Icon from './ui/Icon';
 
 interface BudgetMonthlySummaryProps {
   showDetails?: boolean;
@@ -28,9 +29,9 @@ export default function BudgetMonthlySummary({ showDetails = false, onToggleDeta
 
   const getStatusColor = (status: 'ok' | 'warning' | 'exceeded') => {
     switch (status) {
-      case 'ok': return 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700';
-      case 'warning': return 'text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-700';
-      case 'exceeded': return 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700';
+      case 'ok': return 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-950/40 dark:bg-green-900/20 border-green-200 dark:border-green-800 dark:border-green-700';
+      case 'warning': return 'text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-950/40 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800 dark:border-yellow-700';
+      case 'exceeded': return 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 dark:bg-red-900/20 border-red-200 dark:border-red-800 dark:border-red-700';
     }
   };
 
@@ -84,7 +85,7 @@ export default function BudgetMonthlySummary({ showDetails = false, onToggleDeta
               value={Math.min(100, summary.percentUsed)} 
               className="h-3"
             />
-            <div className="flex justify-between text-xs text-gray-500">
+            <div className="flex justify-between text-xs text-muted-foreground">
               <span>R$ {summary.totalSpent.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} gastos</span>
               <span>R$ {summary.totalBudget.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} orçamento</span>
             </div>
@@ -94,15 +95,15 @@ export default function BudgetMonthlySummary({ showDetails = false, onToggleDeta
           <div className="grid grid-cols-3 gap-4 pt-4 border-t">
             <div className="text-center">
               <div className="text-2xl font-bold text-green-600">{summary.categoriesOk}</div>
-              <div className="text-xs text-gray-500">No Limite</div>
+              <div className="text-xs text-muted-foreground">No Limite</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-yellow-600">{summary.categoriesWarning}</div>
-              <div className="text-xs text-gray-500">Atenção</div>
+              <div className="text-xs text-muted-foreground">Atenção</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-red-600">{summary.categoriesExceeded}</div>
-              <div className="text-xs text-gray-500">Estouradas</div>
+              <div className="text-xs text-muted-foreground">Estouradas</div>
             </div>
           </div>
         </CardContent>
@@ -111,12 +112,12 @@ export default function BudgetMonthlySummary({ showDetails = false, onToggleDeta
       {/* Detalhes por Categoria */}
       {showDetails && (
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-gray-900">Detalhes por Categoria</h3>
+          <h3 className="text-lg font-semibold text-foreground">Detalhes por Categoria</h3>
           
           {categoriesStatus.length === 0 ? (
             <Card>
               <CardContent className="text-center py-8">
-                <div className="text-gray-500">Nenhuma categoria de orçamento criada</div>
+                <div className="text-muted-foreground">Nenhuma categoria de orçamento criada</div>
               </CardContent>
             </Card>
           ) : (
@@ -127,7 +128,7 @@ export default function BudgetMonthlySummary({ showDetails = false, onToggleDeta
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="text-lg" style={{ color: categoryStatus.category.color }}>
-                          {categoryStatus.category.icon}
+                          <Icon name={categoryStatus.category.icon} size={16} />
                         </span>
                         <div>
                           <CardTitle className="text-base">{categoryStatus.category.name}</CardTitle>
@@ -155,7 +156,7 @@ export default function BudgetMonthlySummary({ showDetails = false, onToggleDeta
                       </div>
                       <div className="flex justify-between text-sm">
                         <span>Gasto:</span>
-                        <span className={`font-medium ${categoryStatus.status === 'exceeded' ? 'text-red-600' : 'text-gray-900'}`}>
+                        <span className={`font-medium ${categoryStatus.status === 'exceeded' ? 'text-red-600' : 'text-foreground'}`}>
                           R$ {categoryStatus.currentSpent.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                         </span>
                       </div>
@@ -175,7 +176,7 @@ export default function BudgetMonthlySummary({ showDetails = false, onToggleDeta
                     {/* Lista de despesas recentes */}
                     {categoryStatus.expenses.length > 0 && (
                       <div className="space-y-1">
-                        <div className="text-xs font-medium text-gray-600">Últimas despesas:</div>
+                        <div className="text-xs font-medium text-muted-foreground">Últimas despesas:</div>
                         <div className="space-y-1 max-h-20 overflow-y-auto">
                           {categoryStatus.expenses.slice(0, 3).map((expense) => (
                             <div key={expense.id} className="flex justify-between text-xs bg-muted/50 rounded p-1">
@@ -186,7 +187,7 @@ export default function BudgetMonthlySummary({ showDetails = false, onToggleDeta
                             </div>
                           ))}
                           {categoryStatus.expenses.length > 3 && (
-                            <div className="text-xs text-gray-500 text-center">
+                            <div className="text-xs text-muted-foreground text-center">
                               +{categoryStatus.expenses.length - 3} mais
                             </div>
                           )}

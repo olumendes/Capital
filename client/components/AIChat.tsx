@@ -4,6 +4,7 @@ import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import {
   Sparkles,
+  XCircle,
   Send,
   Bot,
   User,
@@ -230,7 +231,7 @@ export default function AIChat() {
         <Card className="border-amber-200/60 bg-amber-50/50 dark:bg-amber-950/20 dark:border-amber-800/40">
           <CardContent className="p-4">
             <p className="text-sm text-amber-700 dark:text-amber-400">
-              ⚠️ Nenhuma transação encontrada. Adicione transações para obter respostas mais precisas da IA.
+              Nenhuma transação encontrada. Adicione transações para obter respostas mais precisas da IA.
             </p>
           </CardContent>
         </Card>
@@ -316,7 +317,7 @@ export default function AIChat() {
 
           {error && (
             <div className="mx-auto max-w-sm rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-center">
-              <p className="text-sm text-destructive">❌ {error}</p>
+              <p className="text-sm text-destructive flex items-center gap-1.5"><XCircle className="h-4 w-4 shrink-0" /> {error}</p>
               <button
                 onClick={() => setError(null)}
                 className="mt-1 text-xs text-destructive/70 hover:text-destructive underline"

@@ -102,7 +102,7 @@ export const INVESTMENT_OPTIONS: InvestmentOption[] = [
     name: 'Ouro',
     symbol: 'XAU',
     description: 'Metal precioso',
-    icon: '🥇',
+    icon: 'diamond',
     unit: 'g',
     apiKey: 'gold'
   },
@@ -111,7 +111,7 @@ export const INVESTMENT_OPTIONS: InvestmentOption[] = [
     name: 'Prata',
     symbol: 'XAG',
     description: 'Metal precioso',
-    icon: '🥈',
+    icon: 'circle',
     unit: 'g',
     apiKey: 'silver'
   },
@@ -120,7 +120,7 @@ export const INVESTMENT_OPTIONS: InvestmentOption[] = [
     name: 'Tesouro Direto',
     symbol: 'TD',
     description: 'Títulos do governo brasileiro',
-    icon: '🏛️',
+    icon: 'landmark',
     unit: 'unidade'
   },
   {
@@ -128,7 +128,7 @@ export const INVESTMENT_OPTIONS: InvestmentOption[] = [
     name: 'CDB',
     symbol: 'CDB',
     description: 'Certificado de Depósito Bancário',
-    icon: '🏦',
+    icon: 'landmark',
     unit: 'unidade'
   },
   {
@@ -136,7 +136,7 @@ export const INVESTMENT_OPTIONS: InvestmentOption[] = [
     name: 'LCI/LCA',
     symbol: 'LCI',
     description: 'Letras de Crédito',
-    icon: '📋',
+    icon: 'clipboard-list',
     unit: 'unidade'
   }
 ];

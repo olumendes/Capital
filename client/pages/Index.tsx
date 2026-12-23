@@ -22,8 +22,8 @@ export default function Index() {
             <Wallet className="h-8 w-8 text-white" />
           </div>
         </div>
-        <h1 className="text-3xl font-bold text-blue-900 mb-2">Capital</h1>
-        <p className="text-lg text-blue-700 mb-8">Controle Financeiro Pessoal</p>
+        <h1 className="text-3xl font-bold text-blue-900 dark:text-blue-100 mb-2">Capital</h1>
+        <p className="text-lg text-blue-700 dark:text-blue-300 mb-8">Controle Financeiro Pessoal</p>
 
         <div className="flex items-center justify-center gap-3">
           <svg
@@ -51,7 +51,7 @@ export default function Index() {
               strokeDashoffset="75"
             />
           </svg>
-          <span className="text-blue-700">Carregando seu dashboard...</span>
+          <span className="text-blue-700 dark:text-blue-300">Carregando seu dashboard...</span>
         </div>
       </div>
     </div>

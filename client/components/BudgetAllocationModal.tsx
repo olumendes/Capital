@@ -11,6 +11,7 @@ import { useToast } from '../hooks/use-toast';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import BudgetCategoryForm from './BudgetCategoryForm';
+import Icon from './ui/Icon';
 
 interface BudgetAllocationModalProps {
   children: React.ReactNode;
@@ -163,7 +164,7 @@ export default function BudgetAllocationModal({ children, open, onOpenChange }: 
               </SelectTrigger>
               <SelectContent className="max-h-60">
                 {availableTransactions.length === 0 ? (
-                  <div className="p-4 text-center text-gray-500">
+                  <div className="p-4 text-center text-muted-foreground">
                     Nenhuma despesa encontrada
                   </div>
                 ) : (
@@ -176,7 +177,7 @@ export default function BudgetAllocationModal({ children, open, onOpenChange }: 
                             R$ {transaction.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                           </Badge>
                         </div>
-                        <div className="flex justify-between items-center text-xs text-gray-500 mt-1">
+                        <div className="flex justify-between items-center text-xs text-muted-foreground mt-1">
                           <span>{transaction.category}</span>
                           <div className="text-right">
                             <div>{format(new Date(transaction.date), 'dd/MM/yyyy', { locale: ptBR })}</div>
@@ -201,17 +202,17 @@ export default function BudgetAllocationModal({ children, open, onOpenChange }: 
                 </SelectTrigger>
                 <SelectContent className="max-h-60">
                   {categories.length === 0 ? (
-                    <div className="p-4 text-center text-gray-500">
+                    <div className="p-4 text-center text-muted-foreground">
                       Nenhuma categoria de orçamento criada
                     </div>
                   ) : (
                     categories.map((category) => (
                       <SelectItem key={category.id} value={category.id}>
                         <div className="flex items-center gap-2">
-                          <span style={{ color: category.color }}>{category.icon}</span>
+                          <Icon name={category.icon} size={16} style={{ color: category.color }} />
                           <div>
                             <p className="font-medium">{category.name}</p>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-muted-foreground">
                               Limite: R$ {category.monthlyLimit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                             </p>
                           </div>
@@ -232,29 +233,29 @@ export default function BudgetAllocationModal({ children, open, onOpenChange }: 
 
           {/* Preview da alocação */}
           {selectedTransaction && selectedCategory && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <h4 className="font-medium text-blue-900 mb-2">Preview da Alocação</h4>
+            <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+              <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">Preview da Alocação</h4>
               <div className="space-y-1 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-blue-700">Transação:</span>
-                  <span className="font-medium text-blue-900">{selectedTransaction.description}</span>
+                  <span className="text-blue-700 dark:text-blue-300">Transação:</span>
+                  <span className="font-medium text-blue-900 dark:text-blue-100">{selectedTransaction.description}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-blue-700">Valor:</span>
+                  <span className="text-blue-700 dark:text-blue-300">Valor:</span>
                   <span className="font-medium text-red-600">
                     R$ {selectedTransaction.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-blue-700">Categoria:</span>
-                  <span className="font-medium text-blue-900 flex items-center gap-1">
-                    <span style={{ color: selectedCategory.color }}>{selectedCategory.icon}</span>
+                  <span className="text-blue-700 dark:text-blue-300">Categoria:</span>
+                  <span className="font-medium text-blue-900 dark:text-blue-100 flex items-center gap-1">
+                    <Icon name={selectedCategory.icon} size={16} style={{ color: selectedCategory.color }} />
                     {selectedCategory.name}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-blue-700">Data:</span>
-                  <span className="font-medium text-blue-900">
+                  <span className="text-blue-700 dark:text-blue-300">Data:</span>
+                  <span className="font-medium text-blue-900 dark:text-blue-100">
                     {format(new Date(selectedTransaction.date), 'dd/MM/yyyy', { locale: ptBR })}
                   </span>
                 </div>

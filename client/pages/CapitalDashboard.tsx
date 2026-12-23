@@ -421,7 +421,7 @@ export default function CapitalDashboard() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Filter className="h-4 w-4 text-blue-600" />
-                      <span className="text-sm font-medium text-blue-800">
+                      <span className="text-sm font-medium text-blue-800 dark:text-blue-200">
                         Filtros aplicados:
                         {filters.startDate && ` De ${format(new Date(filters.startDate), 'dd/MM/yyyy', { locale: ptBR })}`}
                         {filters.endDate && ` até ${format(new Date(filters.endDate), 'dd/MM/yyyy', { locale: ptBR })}`}
@@ -776,7 +776,7 @@ export default function CapitalDashboard() {
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <p className="text-sm text-orange-700">
+                      <p className="text-sm text-orange-700 dark:text-orange-300">
                         Seus gastos aumentaram {summary.variacaoMensal.toFixed(1)}% 
                         em relação ao mês passado. Considere revisar seu orçamento.
                       </p>
@@ -1078,7 +1078,7 @@ export default function CapitalDashboard() {
                          monthlyEvolution[monthlyEvolution.length - 2].saldo ? (
                           <>Seu saldo melhorou em relação ao mês anterior! <SparklesIcon className="inline h-4 w-4" /></>
                         ) : (
-                          <>Seu saldo diminuiu em relação ao mês anterior. 📉</>
+                          <>Seu saldo diminuiu em relação ao mês anterior.</>
                         )}
                       </p>
                     </div>

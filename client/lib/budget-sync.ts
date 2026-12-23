@@ -104,7 +104,7 @@ export function buildBudgetCategoriesFromExpenseInputs(
       name: expense.categoryName,
       monthlyLimit: 0,
       description: 'Categoria sincronizada automaticamente',
-      icon: '🏷️',
+      icon: 'tag',
       color: PIERRE_CATEGORY_COLORS[categoriesToCreate.length % PIERRE_CATEGORY_COLORS.length],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -177,4 +177,37 @@ export function syncBudgetFromTransactionSources(
     expensesToAdd,
     expenseInputs,
   };
+}
+
+// A API guarda o limite mensal em allocated_amount. Mapear de volta sem
+// zerar limite/ícone/cor — era isso que fazia a edição sumir ao recarregar.
+export function mapApiBudgetCategory(apiCategory: any, saved?: BudgetCategory): BudgetCategory {
+  const allocated = Number(apiCategory?.allocated_amount);
+  return {
+    id: apiCategory.id,
+    name: apiCategory.name,
+    monthlyLimit: Number.isFinite(allocated) && allocated > 0
+      ? allocated
+      : (saved?.monthlyLimit ?? (Number.isFinite(allocated) ? allocated : 0)),
+    description: saved?.description,
+    icon: apiCategory.icon || saved?.icon,
+    color: apiCategory.color || saved?.color,
+    createdAt: apiCategory.created_at,
+    updatedAt: apiCategory.updated_at,
+  };
+}
+
+// Categorias que só existem localmente (ex.: criadas pela sincronização do
+// Pierre) não podem ser apagadas pela carga da API, senão as edições nelas
+// se perdem a cada recarregamento.
+export function mergeApiAndLocalBudgetCategories(
+  apiCategories: any[],
+  savedCategories: BudgetCategory[] | null | undefined
+): BudgetCategory[] {
+  const saved = Array.isArray(savedCategories) ? savedCategories : [];
+  const savedById = new Map(saved.map((cat) => [cat.id, cat]));
+  const mapped = (apiCategories || []).map((c) => mapApiBudgetCategory(c, savedById.get(c.id)));
+  const apiIds = new Set(mapped.map((cat) => cat.id));
+  const localOnly = saved.filter((cat) => !apiIds.has(cat.id));
+  return [...mapped, ...localOnly];
 }

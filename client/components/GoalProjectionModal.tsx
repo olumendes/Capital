@@ -344,7 +344,7 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
                     );
                   }
                   return (
-                    <p className="text-xs text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded p-2">
+                    <p className="text-xs text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-950/40 dark:bg-green-900/20 border border-green-200 dark:border-green-800 dark:border-green-700 rounded p-2">
                       <CheckCircle className="inline h-4 w-4 mr-1" /> Usando categoria "{gastosFixosCategory.category.name}" - {formatCurrency(gastosFixosCategory.category.monthlyLimit)}
                     </p>
                   );
@@ -353,34 +353,34 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
 
               {/* FGTS Option */}
               {fgtsBalance > 0 && (
-                <div className="border border-blue-200 dark:border-blue-700 rounded-lg p-4 bg-blue-50 dark:bg-blue-900/20 space-y-3">
+                <div className="border border-blue-200 dark:border-blue-800 dark:border-blue-700 rounded-lg p-4 bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-900/20 space-y-3">
                   <div className="flex items-center space-x-2">
                     <Checkbox
                       id="useFGTS"
                       checked={useFGTS}
                       onCheckedChange={(checked) => setUseFGTS(!!checked)}
                     />
-                    <Label htmlFor="useFGTS" className="font-medium text-blue-900 dark:text-blue-100">
+                    <Label htmlFor="useFGTS" className="font-medium text-blue-900 dark:text-blue-100 dark:text-blue-100">
                       Usar Saldo FGTS ({formatCurrency(fgtsBalance)}) na Simulação
                     </Label>
                   </div>
-                  <p className="text-xs text-blue-700 dark:text-blue-300 ml-6">
+                  <p className="text-xs text-blue-700 dark:text-blue-300 dark:text-blue-300 ml-6">
                     O saldo de FGTS será considerado como valor inicial do objetivo.
                   </p>
 
                   {useFGTS && fgtsAnalysis.hasActiveEarnings && (
-                    <div className="border-t border-blue-200 dark:border-blue-700 pt-3">
+                    <div className="border-t border-blue-200 dark:border-blue-800 dark:border-blue-700 pt-3">
                       <div className="flex items-center space-x-2">
                         <Checkbox
                           id="includeFGTSEarnings"
                           checked={includeFGTSEarnings}
                           onCheckedChange={(checked) => setIncludeFGTSEarnings(!!checked)}
                         />
-                        <Label htmlFor="includeFGTSEarnings" className="font-medium text-blue-900 dark:text-blue-100">
+                        <Label htmlFor="includeFGTSEarnings" className="font-medium text-blue-900 dark:text-blue-100 dark:text-blue-100">
                           Incluir Rendimentos do FGTS na Projeção
                         </Label>
                       </div>
-                      <p className="text-xs text-blue-700 dark:text-blue-300 ml-6 mt-2">
+                      <p className="text-xs text-blue-700 dark:text-blue-300 dark:text-blue-300 ml-6 mt-2">
                         Taxa Estimada: {(fgtsAnalysis.estimatedAnnualRate * 100).toFixed(2)}% a.a.
                         <br />
                         Rendimento Médio: {formatCurrency(fgtsAnalysis.projection12Months.monthlyAvgEarning)}/mês
@@ -406,11 +406,11 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
           {/* Resultado da Projeção */}
           {result && (
             <Card className={result.isViable
-              ? 'border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-900/20'
-              : 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20'
+              ? 'border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-950/40 dark:bg-green-900/20'
+              : 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-950/40 dark:bg-red-900/20'
             }>
               <CardHeader>
-                <CardTitle className={`text-lg flex items-center gap-2 ${result.isViable ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
+                <CardTitle className={`text-lg flex items-center gap-2 ${result.isViable ? 'text-green-700 dark:text-green-300 dark:text-green-300' : 'text-red-700 dark:text-red-300 dark:text-red-300'}`}>
                   {result.isViable ? (
                     <>
                       <CheckCircle className="h-5 w-5" />
@@ -423,7 +423,7 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
                     </>
                   )}
                 </CardTitle>
-                <div className={`text-sm ${result.isViable ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
+                <div className={`text-sm ${result.isViable ? 'text-green-700 dark:text-green-300 dark:text-green-300' : 'text-red-700 dark:text-red-300 dark:text-red-300'}`}>
                   {result.isViable ? (
                     <p>
                       <span className="inline-flex items-center gap-2"><Sparkles className="h-4 w-4" /> Com sua sobra mensal de {formatCurrency(result.monthlySavings)}, você conseguirá atingir este objetivo</span>
@@ -490,9 +490,9 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {/* Opção 1: Aumentar Receita */}
                       {result.monthlyIncomeNeeded && (
-                        <Card className="border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20">
+                        <Card className="border-blue-200 dark:border-blue-800 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-900/20">
                           <CardHeader className="pb-2">
-                            <CardTitle className="text-sm text-blue-700 dark:text-blue-300 flex items-center gap-2">
+                            <CardTitle className="text-sm text-blue-700 dark:text-blue-300 dark:text-blue-300 flex items-center gap-2">
                               <DollarSign className="h-4 w-4" />
                               Opção 1: Aumentar Receita
                             </CardTitle>
@@ -501,7 +501,7 @@ export default function GoalProjectionModal({ goal, children, open, onOpenChange
                             <p className="text-sm text-blue-600 dark:text-blue-400 mb-2">
                               Receita mensal necessária:
                             </p>
-                            <p className="font-bold text-lg text-blue-800 dark:text-blue-200">
+                            <p className="font-bold text-lg text-blue-800 dark:text-blue-200 dark:text-blue-200">
                               {formatCurrency(result.monthlyIncomeNeeded)}
                             </p>
                             <p className="text-xs text-blue-500 dark:text-blue-400 mt-1">

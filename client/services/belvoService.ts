@@ -61,13 +61,13 @@ class BelvoService {
           console.error(logMessage, data, error);
           break;
         case 'success':
-          console.log(`✅ ${logMessage}`, data);
+          console.log(`${logMessage}`, data);
           break;
         case 'info':
-          console.info(`ℹ️ ${logMessage}`, data);
+          console.info(`ℹ${logMessage}`, data);
           break;
         case 'debug':
-          console.debug(`🔍 ${logMessage}`, data);
+          console.debug(`${logMessage}`, data);
           break;
       }
     }

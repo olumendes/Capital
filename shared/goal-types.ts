@@ -60,70 +60,70 @@ export const GOAL_CATEGORIES: GoalCategoryOption[] = [
     id: 'viagem',
     name: 'Viagem',
     description: 'Viagens e turismo',
-    icon: '✈️',
+    icon: 'plane',
     color: '#3B82F6'
   },
   {
     id: 'emergencia',
     name: 'Emergência',
     description: 'Reserva de emergência',
-    icon: '🆘',
+    icon: 'life-buoy',
     color: '#EF4444'
   },
   {
     id: 'carro',
     name: 'Carro',
     description: 'Veículo próprio',
-    icon: '🚗',
+    icon: 'car',
     color: '#8B5CF6'
   },
   {
     id: 'imovel',
     name: 'Imóvel',
     description: 'Casa própria ou investimento',
-    icon: '🏠',
+    icon: 'home',
     color: '#10B981'
   },
   {
     id: 'educacao',
     name: 'Educação',
     description: 'Cursos e formação',
-    icon: '📚',
+    icon: 'book',
     color: '#F59E0B'
   },
   {
     id: 'saude',
     name: 'Saúde',
     description: 'Tratamentos e bem-estar',
-    icon: '⚕️',
+    icon: 'heart-pulse',
     color: '#EC4899'
   },
   {
     id: 'aposentadoria',
     name: 'Aposentadoria',
     description: 'Reserva para o futuro',
-    icon: '🏖️',
+    icon: 'palmtree',
     color: '#6366F1'
   },
   {
     id: 'wedding',
     name: 'Casamento',
     description: 'Cerimônia e lua de mel',
-    icon: '💒',
+    icon: 'church',
     color: '#F97316'
   },
   {
     id: 'tecnologia',
     name: 'Tecnologia',
     description: 'Gadgets e equipamentos',
-    icon: '💻',
+    icon: 'laptop',
     color: '#06B6D4'
   },
   {
     id: 'outros',
     name: 'Outros',
     description: 'Outros objetivos',
-    icon: '🎯',
+    icon: 'target',
     color: '#64748B'
   }
 ];

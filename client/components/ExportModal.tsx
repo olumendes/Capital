@@ -173,7 +173,7 @@ export default function ExportModal({ children, open, onOpenChange }: ExportModa
               {formatOptions.map((option) => (
                 <Card key={option.value} className={cn(
                   "cursor-pointer transition-colors",
-                  format === option.value ? "ring-2 ring-blue-500 bg-blue-50" : "hover:bg-gray-50"
+                  format === option.value ? "ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950/40" : "hover:bg-muted"
                 )}>
                   <CardContent className="p-4">
                     <div className="flex items-center space-x-3">
@@ -184,7 +184,7 @@ export default function ExportModal({ children, open, onOpenChange }: ExportModa
                       <div className="flex-1">
                         <Label htmlFor={option.value} className="cursor-pointer">
                           <div className="font-medium">{option.label}</div>
-                          <div className="text-sm text-gray-600">{option.description}</div>
+                          <div className="text-sm text-muted-foreground">{option.description}</div>
                         </Label>
                       </div>
                     </div>
@@ -273,7 +273,7 @@ export default function ExportModal({ children, open, onOpenChange }: ExportModa
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
                 <div>
                   <p className="text-2xl font-bold">{exportSummary.total}</p>
-                  <p className="text-sm text-gray-600">Transações</p>
+                  <p className="text-sm text-muted-foreground">Transações</p>
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-green-600">
@@ -283,7 +283,7 @@ export default function ExportModal({ children, open, onOpenChange }: ExportModa
                       notation: 'compact'
                     }).format(exportSummary.receitas)}
                   </p>
-                  <p className="text-sm text-gray-600">Receitas</p>
+                  <p className="text-sm text-muted-foreground">Receitas</p>
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-red-600">
@@ -293,7 +293,7 @@ export default function ExportModal({ children, open, onOpenChange }: ExportModa
                       notation: 'compact'
                     }).format(exportSummary.despesas)}
                   </p>
-                  <p className="text-sm text-gray-600">Despesas</p>
+                  <p className="text-sm text-muted-foreground">Despesas</p>
                 </div>
                 <div>
                   <p className={`text-2xl font-bold ${exportSummary.saldo >= 0 ? 'text-green-600' : 'text-red-600'}`}>
@@ -303,7 +303,7 @@ export default function ExportModal({ children, open, onOpenChange }: ExportModa
                       notation: 'compact'
                     }).format(exportSummary.saldo)}
                   </p>
-                  <p className="text-sm text-gray-600">Saldo</p>
+                  <p className="text-sm text-muted-foreground">Saldo</p>
                 </div>
               </div>
             </CardContent>

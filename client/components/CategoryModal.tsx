@@ -8,7 +8,7 @@ import { Label } from './ui/label';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { PlusCircle, Palette } from 'lucide-react';
-import Icon from './ui/Icon';
+import Icon, { ICON_OPTIONS } from './ui/Icon';
 
 interface CategoryModalProps {
   children?: React.ReactNode;
@@ -16,11 +16,7 @@ interface CategoryModalProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-const DEFAULT_ICONS = [
-  'dollar-sign','trending-up','coffee','truck','home','pill','book','film','shopping-cart','tool',
-  'briefcase','monitor','bar-chart','target','gamepad','dumbbell','palette','smartphone','suitcase','pill',
-  'truck','shopping-cart','dollar-sign','coffee','pizza','beer','monitor','book','truck','suitcase'
-];
+const DEFAULT_ICONS = ICON_OPTIONS;
 
 const DEFAULT_COLORS = [
   '#EF4444', '#F97316', '#F59E0B', '#EAB308', '#84CC16', '#22C55E',
@@ -188,8 +184,8 @@ export default function CategoryModal({ children, open, onOpenChange }: Category
                       type="button"
                       className={`p-2 rounded-lg border-2 transition-colors flex items-center justify-center ${
                         formData.icon === icon 
-                          ? 'border-blue-500 bg-blue-50' 
-                          : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40' 
+                          : 'border-border hover:border-ring hover:bg-muted'
                       }`}
                       onClick={() => setFormData(prev => ({ ...prev, icon }))}
                     >
@@ -213,7 +209,7 @@ export default function CategoryModal({ children, open, onOpenChange }: Category
                       className={`w-8 h-8 rounded-full border-2 transition-transform ${
                         formData.color === color 
                           ? 'border-gray-800 scale-110' 
-                          : 'border-gray-300 hover:scale-105'
+                          : 'border-input hover:scale-105'
                       }`}
                       style={{ backgroundColor: color }}
                       onClick={() => setFormData(prev => ({ ...prev, color }))}
@@ -225,12 +221,12 @@ export default function CategoryModal({ children, open, onOpenChange }: Category
               {/* Preview */}
               <div className="space-y-2">
                 <Label>Preview</Label>
-                <div className="p-4 border rounded-lg bg-gray-50">
+                <div className="p-4 border rounded-lg bg-muted/50">
                     <div className="flex items-center gap-3">
                     <span className="text-2xl"><Icon name={formData.icon} size={20} /></span>
                     <div>
                       <p className="font-medium">{formData.name || 'Nome da categoria'}</p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-muted-foreground">
                         Tipo: {formData.type === 'receita' ? 'Receita' : 'Despesa'}
                       </p>
                     </div>
@@ -240,7 +236,7 @@ export default function CategoryModal({ children, open, onOpenChange }: Category
 
               {/* Erro geral */}
               {errors.submit && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-md">
+                <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-md">
                   <p className="text-sm text-red-600">{errors.submit}</p>
                 </div>
               )}

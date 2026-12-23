@@ -186,7 +186,7 @@ export default function PierreTransactionsWindow({ open = true, onOpenChange }: 
             <div className="text-2xl font-bold">
               {filteredTransactions.length}
             </div>
-            <p className="text-xs text-gray-600 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               {transactions.length} no período
             </p>
           </CardContent>
@@ -298,12 +298,12 @@ export default function PierreTransactionsWindow({ open = true, onOpenChange }: 
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
-              <span className="ml-2 text-gray-600">Carregando transações...</span>
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              <span className="ml-2 text-muted-foreground">Carregando transações...</span>
             </div>
           ) : filteredTransactions.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-gray-600">Nenhuma transação encontrada com esses filtros</p>
+              <p className="text-muted-foreground">Nenhuma transação encontrada com esses filtros</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -331,10 +331,10 @@ export default function PierreTransactionsWindow({ open = true, onOpenChange }: 
                             {transaction.category}
                           </Badge>
                         ) : (
-                          <span className="text-gray-400">-</span>
+                          <span className="text-muted-foreground">-</span>
                         )}
                       </TableCell>
-                      <TableCell className="text-sm text-gray-600">
+                      <TableCell className="text-sm text-muted-foreground">
                         {transaction.account_name}
                       </TableCell>
                       <TableCell className={`text-right font-semibold ${getTransactionColor(transaction.type)}`}>

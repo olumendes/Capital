@@ -49,7 +49,7 @@ export function usePierreAllTransactions() {
           try {
             const newCatId = await addCategory({
               name: name,
-              icon: '🏷️',
+              icon: 'tag',
               color: PIERRE_COLORS[Math.floor(Math.random() * PIERRE_COLORS.length)],
               type: 'despesa' // usually pierre imports are expenses, but this is a default
             });

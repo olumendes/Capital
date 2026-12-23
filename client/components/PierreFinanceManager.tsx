@@ -118,7 +118,7 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
             </div>
             <button
               onClick={() => onOpenChange(false)}
-              className="text-gray-500 hover:text-gray-700 text-2xl leading-none"
+              className="text-muted-foreground hover:text-foreground/80 text-2xl leading-none"
             >
               ×
             </button>
@@ -127,16 +127,16 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
 
         <div className="flex-1 overflow-y-auto p-6">
           {error && (
-            <Alert className="mb-4 border-red-200 bg-red-50">
+            <Alert className="mb-4 border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40">
               <AlertCircle className="h-4 w-4 text-red-600" />
-              <AlertDescription className="text-red-800">{error}</AlertDescription>
+              <AlertDescription className="text-red-800 dark:text-red-200">{error}</AlertDescription>
             </Alert>
           )}
 
           {syncResult && syncResult.errors.length === 0 && (
-            <Alert className="mb-4 border-green-200 bg-green-50">
+            <Alert className="mb-4 border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/40">
               <CheckCircle className="h-4 w-4 text-green-600" />
-              <AlertDescription className="text-green-800">
+              <AlertDescription className="text-green-800 dark:text-green-200">
                 Sincronização concluída! {syncResult.accountsCount} contas, {syncResult.transactionsImported} transações e {syncResult.installmentsFound} parcelas.
               </AlertDescription>
             </Alert>
@@ -158,7 +158,7 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
               ) : consolidatedBalance ? (
                 <>
                   {/* Saldo Consolidado */}
-                  <Card className="border-blue-200 bg-blue-50">
+                  <Card className="border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40">
                     <CardHeader>
                       <CardTitle className="text-lg flex items-center gap-2">
                         <TrendingUp className="h-5 w-5 text-blue-600" />
@@ -168,36 +168,36 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
                     <CardContent>
                       <div className="space-y-4">
                         <div>
-                          <p className="text-sm text-gray-600">Saldo Total</p>
+                          <p className="text-sm text-muted-foreground">Saldo Total</p>
                           <p className="text-3xl font-bold text-blue-600">
                             {formatCurrency(consolidatedBalance.totalBalance)}
                           </p>
-                          <p className="text-xs text-gray-500 mt-1">
+                          <p className="text-xs text-muted-foreground mt-1">
                             Última atualização: {formatDate(consolidatedBalance.lastUpdate)}
                           </p>
                         </div>
 
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                          <div className="bg-white p-3 rounded border">
-                            <p className="text-xs text-gray-600">Contas Correntes</p>
+                          <div className="bg-card p-3 rounded border">
+                            <p className="text-xs text-muted-foreground">Contas Correntes</p>
                             <p className="text-lg font-bold">
                               {formatCurrency(consolidatedBalance.balancesByType.checking)}
                             </p>
                           </div>
-                          <div className="bg-white p-3 rounded border">
-                            <p className="text-xs text-gray-600">Poupança</p>
+                          <div className="bg-card p-3 rounded border">
+                            <p className="text-xs text-muted-foreground">Poupança</p>
                             <p className="text-lg font-bold">
                               {formatCurrency(consolidatedBalance.balancesByType.savings)}
                             </p>
                           </div>
-                          <div className="bg-white p-3 rounded border">
-                            <p className="text-xs text-gray-600">Cartões de Crédito</p>
+                          <div className="bg-card p-3 rounded border">
+                            <p className="text-xs text-muted-foreground">Cartões de Crédito</p>
                             <p className="text-lg font-bold text-red-600">
                               {formatCurrency(consolidatedBalance.balancesByType.credit_card)}
                             </p>
                           </div>
-                          <div className="bg-white p-3 rounded border">
-                            <p className="text-xs text-gray-600">Investimentos</p>
+                          <div className="bg-card p-3 rounded border">
+                            <p className="text-xs text-muted-foreground">Investimentos</p>
                             <p className="text-lg font-bold">
                               {formatCurrency(consolidatedBalance.balancesByType.investment)}
                             </p>
@@ -209,7 +209,7 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
                             <p className="text-sm font-medium mb-2">Por Provedor</p>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                               {Object.entries(consolidatedBalance.balancesByProvider).map(([provider, balance]) => (
-                                <div key={provider} className="flex justify-between items-center bg-white p-2 rounded text-sm">
+                                <div key={provider} className="flex justify-between items-center bg-card p-2 rounded text-sm">
                                   <span className="capitalize">{provider}</span>
                                   <span className={balance >= 0 ? 'text-green-600' : 'text-red-600'}>
                                     {formatCurrency(balance)}
@@ -240,7 +240,7 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
                                 <div className="flex-1">
                                   <CardTitle className="text-base">{balance.accountName}</CardTitle>
                                   {balance.bankName && (
-                                    <p className="text-xs text-gray-500 capitalize">{balance.bankName}</p>
+                                    <p className="text-xs text-muted-foreground capitalize">{balance.bankName}</p>
                                   )}
                                 </div>
                               </div>
@@ -251,20 +251,20 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
                           </CardHeader>
                           <CardContent className="space-y-2">
                             <div>
-                              <p className="text-sm text-gray-600">Saldo</p>
+                              <p className="text-sm text-muted-foreground">Saldo</p>
                               <p className={`text-2xl font-bold ${balance.balance != null && balance.balance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                                 {balance.balance != null ? formatCurrency(balance.balance) : 'N/A'}
                               </p>
                             </div>
                             {balance.availableBalance !== undefined && (
                               <div>
-                                <p className="text-sm text-gray-600">Disponível</p>
+                                <p className="text-sm text-muted-foreground">Disponível</p>
                                 <p className="text-sm font-semibold">
                                   {formatCurrency(balance.availableBalance)}
                                 </p>
                               </div>
                             )}
-                            <p className="text-xs text-gray-500 pt-2 border-t">
+                            <p className="text-xs text-muted-foreground pt-2 border-t">
                               Atualizado em {formatDate(balance.lastUpdate)}
                             </p>
                           </CardContent>
@@ -290,32 +290,32 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
               ) : installmentsData?.data?.purchases && installmentsData.data.purchases.length > 0 ? (
                 <div className="space-y-4">
                   {/* Resumo de Parcelas */}
-                  <Card className="border-blue-200 bg-blue-50">
+                  <Card className="border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40">
                     <CardHeader>
                       <CardTitle className="text-lg">Resumo de Parcelas</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div>
-                          <p className="text-xs text-gray-600">Total de Compras</p>
+                          <p className="text-xs text-muted-foreground">Total de Compras</p>
                           <p className="text-2xl font-bold text-blue-600">
                             {installmentsData.data.summary.totalPurchases}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-gray-600">Total de Parcelas</p>
+                          <p className="text-xs text-muted-foreground">Total de Parcelas</p>
                           <p className="text-2xl font-bold text-blue-600">
                             {installmentsData.data.summary.totalInstallments}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-gray-600">Valor Total</p>
+                          <p className="text-xs text-muted-foreground">Valor Total</p>
                           <p className="text-2xl font-bold text-blue-600">
                             {formatCurrency(installmentsData.data.summary.totalAmount)}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-gray-600">Atualizado em</p>
+                          <p className="text-xs text-muted-foreground">Atualizado em</p>
                           <p className="text-sm font-semibold">
                             {formatDate(installmentsData.data.timestamp)}
                           </p>
@@ -347,7 +347,7 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
                             {purchase.installments.slice(0, 6).map((installment, idx) => (
                               <div
                                 key={`installment_${purchaseIdx}_${installment.installmentNumber}`}
-                                className="flex items-center justify-between p-3 bg-gray-50 rounded text-sm"
+                                className="flex items-center justify-between p-3 bg-muted/50 rounded text-sm"
                               >
                                 <div className="flex items-center gap-2">
                                   {installment.status === 'POSTED' && (
@@ -364,20 +364,20 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
                                       Parcela {installment.installmentNumber}/{installment.totalInstallments}
                                     </p>
                                     {installment.description && (
-                                      <p className="text-xs text-gray-600">{installment.description}</p>
+                                      <p className="text-xs text-muted-foreground">{installment.description}</p>
                                     )}
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-3">
                                   <span className="font-semibold">{formatCurrency(installment.amount)}</span>
-                                  <span className="text-gray-600 text-xs whitespace-nowrap">
+                                  <span className="text-muted-foreground text-xs whitespace-nowrap">
                                     {formatDate(installment.dueDate)}
                                   </span>
                                 </div>
                               </div>
                             ))}
                             {purchase.installments.length > 6 && (
-                              <p key={`remaining_${purchaseIdx}`} className="text-xs text-gray-500 p-2">
+                              <p key={`remaining_${purchaseIdx}`} className="text-xs text-muted-foreground p-2">
                                 +{purchase.installments.length - 6} parcelas...
                               </p>
                             )}
@@ -408,9 +408,9 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <Alert className="border-blue-200 bg-blue-50">
+                  <Alert className="border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40">
                     <Zap className="h-4 w-4 text-blue-600" />
-                    <AlertDescription className="text-blue-900">
+                    <AlertDescription className="text-blue-900 dark:text-blue-100">
                       A sincronização irá atualizar suas contas, saldos, transações e parcelas dos últimos 90 dias.
                     </AlertDescription>
                   </Alert>
@@ -435,29 +435,29 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
                   </Button>
 
                   {lastSync && (
-                    <p className="text-sm text-gray-600 text-center">
+                    <p className="text-sm text-muted-foreground text-center">
                       Última sincronização: {new Date(lastSync).toLocaleString('pt-BR')}
                     </p>
                   )}
 
                   {syncResult && (
-                    <Card className="bg-gray-50">
+                    <Card className="bg-muted/50">
                       <CardContent className="pt-6">
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                           <div className="text-center">
                             <p className="text-2xl font-bold text-blue-600">{syncResult.accountsCount}</p>
-                            <p className="text-sm text-gray-600">Contas</p>
+                            <p className="text-sm text-muted-foreground">Contas</p>
                           </div>
                           <div className="text-center">
                             <p className="text-2xl font-bold text-green-600">{syncResult.transactionsImported}</p>
-                            <p className="text-sm text-gray-600">Transações</p>
+                            <p className="text-sm text-muted-foreground">Transações</p>
                           </div>
                           <div className="text-center">
                             <p className="text-2xl font-bold text-amber-600">{syncResult.installmentsFound}</p>
-                            <p className="text-sm text-gray-600">Parcelas</p>
+                            <p className="text-sm text-muted-foreground">Parcelas</p>
                           </div>
                           <div className="text-center">
-                            <p className="text-sm text-gray-600">Em</p>
+                            <p className="text-sm text-muted-foreground">Em</p>
                             <p className="text-sm font-semibold">
                               {new Date(syncResult.timestamp).toLocaleTimeString('pt-BR')}
                             </p>
@@ -465,7 +465,7 @@ export default function PierreFinanceManager({ open, onOpenChange }: PierreFinan
                         </div>
 
                         {syncResult.errors.length > 0 && (
-                          <div className="mt-4 pt-4 border-t border-gray-300">
+                          <div className="mt-4 pt-4 border-t border-input">
                             <p className="text-sm font-medium text-red-600 mb-2">Erros encontrados:</p>
                             {syncResult.errors.map((err, idx) => (
                               <p key={idx} className="text-xs text-red-500 mb-1">

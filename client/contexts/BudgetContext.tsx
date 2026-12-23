@@ -15,6 +15,8 @@ import { DBBudgetDivision, DBBudgetCategory, DBBudgetAllocation } from '@shared/
 import apiService from '../services/apiService';
 import { useAuth } from './AuthContext';
 import { useFinancial } from './FinancialContext';
+import { mergeApiAndLocalBudgetCategories } from '../lib/budget-sync';
+import { normalizeIconName } from '../components/ui/Icon';
 
 interface BudgetState {
   categories: BudgetCategory[];
@@ -56,7 +58,8 @@ const DIVISIONS_STORAGE_KEY = 'budget_divisions';
 
 function saveCategoriesData(categories: BudgetCategory[]): void {
   try {
-    localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categories));
+    const normalized = categories.map(cat => ({ ...cat, icon: normalizeIconName(cat.icon) }));
+    localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(normalized));
   } catch (error) {
     console.error('Erro ao salvar categorias:', error);
   }
@@ -132,7 +135,7 @@ function buildBudgetCategoriesFromPierreTransactions(transactions: any[]): Budge
     name,
     monthlyLimit: 0,
     description: 'Categoria importada do Pierre',
-    icon: '🏷️',
+    icon: 'tag',
     color: PIERRE_CATEGORY_COLORS[index % PIERRE_CATEGORY_COLORS.length],
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
@@ -363,41 +366,23 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (budgetCategories && budgetCategories.length > 0) {
-        const mapped = budgetCategories.map((c: any): BudgetCategory => ({
-          id: c.id,
-          name: c.name,
-          monthlyLimit: 0,
-          description: undefined,
-          icon: c.icon || undefined,
-          color: c.color || undefined,
-          createdAt: c.created_at,
-          updatedAt: c.updated_at
-        }));
-        dispatch({ type: 'LOAD_CATEGORIES', payload: mapped });
-        saveCategoriesData(mapped);
+        const merged = mergeApiAndLocalBudgetCategories(budgetCategories, savedCategories);
+        dispatch({ type: 'LOAD_CATEGORIES', payload: merged });
+        saveCategoriesData(merged);
       } else if (savedCategories && Array.isArray(savedCategories) && savedCategories.length > 0 && divisionId) {
         try {
           await Promise.all(savedCategories.map(cat => apiService.createBudgetCategory({
             division_id: divisionId!,
             name: cat.name,
-            allocated_amount: 0,
+            allocated_amount: cat.monthlyLimit || 0,
             percentage: 0,
-            icon: cat.icon,
+            icon: normalizeIconName(cat.icon),
             color: cat.color
           } as any)));
           const after = await apiService.getBudgetCategories();
-          const mapped = after.map((c: any): BudgetCategory => ({
-            id: c.id,
-            name: c.name,
-            monthlyLimit: 0,
-            description: undefined,
-            icon: c.icon || undefined,
-            color: c.color || undefined,
-            createdAt: c.created_at,
-            updatedAt: c.updated_at
-          }));
-          dispatch({ type: 'LOAD_CATEGORIES', payload: mapped });
-          saveCategoriesData(mapped);
+          const merged = mergeApiAndLocalBudgetCategories(after, savedCategories);
+          dispatch({ type: 'LOAD_CATEGORIES', payload: merged });
+          saveCategoriesData(merged);
         } catch (e) {
           console.warn('Erro ao sincronizar categorias com Supabase, usando localStorage:', e);
           dispatch({ type: 'LOAD_CATEGORIES', payload: savedCategories });
@@ -457,9 +442,9 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
         const createdCat = await apiService.createBudgetCategory({
           division_id: divisionId!,
           name: categoryData.name,
-          allocated_amount: 0,
+          allocated_amount: categoryData.monthlyLimit || 0,
           percentage: 0,
-          icon: categoryData.icon,
+          icon: normalizeIconName(categoryData.icon),
           color: categoryData.color
         } as any);
         const category: BudgetCategory = {
@@ -489,10 +474,12 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
   const updateCategory = useCallback((category: BudgetCategory) => {
     (async () => {
       try {
-        // Only update fields that exist in the budget_categories table
         await apiService.updateBudgetCategory({
           id: category.id,
-          name: category.name
+          name: category.name,
+          allocated_amount: category.monthlyLimit || 0,
+          icon: normalizeIconName(category.icon),
+          color: category.color
         } as any);
       } catch (e) {
         console.warn('Falha ao atualizar categoria na Supabase, atualizando localmente:', e);
@@ -595,7 +582,7 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
               name: rawCategoryName,
               monthlyLimit: 0,
               description: 'Categoria importada do Pierre',
-              icon: '🏷️',
+              icon: 'tag',
               color: PIERRE_CATEGORY_COLORS[categoriesToAdd.length % PIERRE_CATEGORY_COLORS.length],
               createdAt: new Date().toISOString(),
               updatedAt: new Date().toISOString()
@@ -688,7 +675,7 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
           name: rawCategoryName,
           monthlyLimit: 0,
           description: 'Categoria importada do Pierre',
-          icon: '🏷️',
+          icon: 'tag',
           color: PIERRE_CATEGORY_COLORS[categoriesToAdd.length % PIERRE_CATEGORY_COLORS.length],
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString()

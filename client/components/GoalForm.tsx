@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Target, PlusCircle } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 import { useEffect, useMemo } from 'react';
+import Icon from './ui/Icon';
 
 interface GoalFormProps {
   children?: React.ReactNode;
@@ -295,10 +296,10 @@ export default function GoalForm({ children, open, onOpenChange, editGoal }: Goa
                 {GOAL_CATEGORIES.map((category) => (
                   <SelectItem key={category.id} value={category.id}>
                     <div className="flex items-center gap-2">
-                      <span className="text-lg">{category.icon}</span>
+                      <Icon name={category.icon} size={18} />
                       <div>
                         <p className="font-medium">{category.name}</p>
-                        <p className="text-xs text-gray-500">{category.description}</p>
+                        <p className="text-xs text-muted-foreground">{category.description}</p>
                       </div>
                     </div>
                   </SelectItem>
@@ -379,11 +380,11 @@ export default function GoalForm({ children, open, onOpenChange, editGoal }: Goa
 
           {/* Informações da categoria selecionada */}
           {selectedCategory && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <h4 className="font-medium text-blue-900 mb-1">
-                {selectedCategory.icon} {selectedCategory.name}
+            <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+              <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-1">
+                <span className="inline-flex items-center gap-1.5"><Icon name={selectedCategory.icon} size={16} /> {selectedCategory.name}</span>
               </h4>
-              <p className="text-sm text-blue-700">{selectedCategory.description}</p>
+              <p className="text-sm text-blue-700 dark:text-blue-300">{selectedCategory.description}</p>
               
               {/* Preview do progresso */}
               {formData.targetAmount && formData.currentAmount && (

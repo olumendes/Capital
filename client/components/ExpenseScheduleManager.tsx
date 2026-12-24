@@ -292,21 +292,21 @@ export default function ExpenseScheduleManager() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-4 pb-24 sm:space-y-6 sm:pb-0">
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+        <CardHeader className="px-4 pb-2 pt-4 sm:p-6 sm:pb-2">
+          <CardTitle className="flex items-center gap-2 text-xl sm:text-2xl">
             <CalendarClock className="h-5 w-5" /> Agenda financeira
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="rounded-lg border p-3 sm:p-4">
+        <CardContent className="space-y-4 px-3 pb-4 sm:p-6 sm:pt-0">
+          <div className="rounded-lg border p-2.5 sm:p-4">
             <button type="button" onClick={() => setShowForm((value) => !value)} className="flex w-full items-center justify-between rounded-lg bg-muted/30 px-3 py-3 text-left">
               <span className="font-medium">Adicionar novo item na agenda</span>
               {showForm ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </button>
             {showForm ? (
-              <form onSubmit={handleSubmit} className="mt-4 space-y-4 rounded-lg border p-3 sm:p-4">
+              <form onSubmit={handleSubmit} className="mt-3 space-y-4 rounded-lg border p-3 sm:mt-4 sm:p-4">
                 <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label>Descrição</Label>
@@ -341,7 +341,7 @@ export default function ExpenseScheduleManager() {
               </div>
               <div className="space-y-2">
                 <Label>Data</Label>
-                <Input type="date" value={form.next_due_date} onChange={(event) => setForm({ ...form, next_due_date: event.target.value })} />
+                <Input type="date" className="block w-full min-w-0" value={form.next_due_date} onChange={(event) => setForm({ ...form, next_due_date: event.target.value })} />
               </div>
             </div>
                 <div className="space-y-2">
@@ -355,25 +355,25 @@ export default function ExpenseScheduleManager() {
                   </div>
                   <Switch checked={form.is_active} onCheckedChange={(value) => setForm({ ...form, is_active: value })} />
                 </div>
-                <Button type="submit" className="gap-2"><PlusCircle className="h-4 w-4" />Adicionar na agenda</Button>
+                <Button type="submit" className="w-full gap-2 sm:w-auto"><PlusCircle className="h-4 w-4" />Adicionar na agenda</Button>
               </form>
             ) : null}
           </div>
 
-          <div className="grid gap-4 xl:grid-cols-[1.6fr_0.9fr]">
+          <div className="grid min-w-0 gap-4 xl:grid-cols-[1.6fr_0.9fr]">
 
-            <div className="rounded-xl border">
-              <div className="flex items-center justify-between border-b px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="icon" onClick={() => changeMonth(-1)}><ChevronLeft className="h-4 w-4" /></Button>
-                  <h3 className="text-lg font-semibold capitalize">{monthLabel}</h3>
-                  <Button variant="ghost" size="icon" onClick={() => changeMonth(1)}><ChevronRight className="h-4 w-4" /></Button>
+            <div className="min-w-0 overflow-hidden rounded-xl border">
+              <div className="flex items-center justify-between gap-1 border-b px-1.5 py-2 sm:px-4 sm:py-3">
+                <div className="flex min-w-0 items-center gap-0.5 sm:gap-2">
+                  <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label="Mês anterior" onClick={() => changeMonth(-1)}><ChevronLeft className="h-4 w-4" /></Button>
+                  <h3 className="truncate whitespace-nowrap text-base font-semibold capitalize sm:text-lg">{monthLabel}</h3>
+                  <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label="Próximo mês" onClick={() => changeMonth(1)}><ChevronRight className="h-4 w-4" /></Button>
                 </div>
-                <Button variant="outline" onClick={goToToday}>Hoje</Button>
+                <Button variant="outline" className="h-9 shrink-0 px-3" onClick={goToToday}>Hoje</Button>
               </div>
-              <div className="grid grid-cols-7 gap-1 p-2 sm:gap-2 sm:p-3">
+              <div className="grid grid-cols-7 gap-1 p-1.5 sm:gap-2 sm:p-3">
                 {dayNames.map((day) => (
-                  <div key={day} className="text-center text-sm font-semibold text-muted-foreground">{day}</div>
+                  <div key={day} className="py-0.5 text-center text-[11px] font-semibold text-muted-foreground sm:text-sm">{day}</div>
                 ))}
                 {daysInMonth.map((cell, index) => {
                   const dateKey = cell.date.toISOString().slice(0, 10);
@@ -384,17 +384,25 @@ export default function ExpenseScheduleManager() {
                       key={`${dateKey}-${index}`}
                       type="button"
                       onClick={() => setSelectedDate(dateKey)}
-                      className={`min-h-[84px] rounded-lg border p-1.5 text-left transition sm:min-h-[110px] sm:p-2 ${!cell.isCurrentMonth ? 'bg-muted/40 text-muted-foreground' : 'bg-background'} ${isSelected ? 'border-primary ring-2 ring-primary/20' : 'hover:border-primary/40'}`}
+                      className={`min-h-[54px] min-w-0 overflow-hidden rounded-lg border p-1 text-left transition sm:min-h-[110px] sm:p-2 ${!cell.isCurrentMonth ? 'bg-muted/40 text-muted-foreground' : 'bg-background'} ${isSelected ? 'border-primary ring-2 ring-primary/20' : 'hover:border-primary/40'}`}
                     >
-                      <div className="mb-2 text-sm font-semibold">{cell.date.getDate()}</div>
-                      <div className="space-y-1">
+                      <div className="mb-1 text-center text-xs font-semibold sm:mb-2 sm:text-left sm:text-sm">{cell.date.getDate()}</div>
+                      {dayItems.length > 0 ? (
+                        <div className="flex flex-wrap items-center justify-center gap-1 sm:hidden" aria-label={`${dayItems.length} item(ns)`}>
+                          {dayItems.slice(0, 3).map((item) => (
+                            <span key={item.id} className={`h-1.5 w-1.5 rounded-full ${item.type === 'receita' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                          ))}
+                          {dayItems.length > 3 ? <span className="text-[10px] leading-none text-muted-foreground">+{dayItems.length - 3}</span> : null}
+                        </div>
+                      ) : null}
+                      <div className="hidden space-y-1 sm:block">
                         {dayItems.slice(0, 3).map((item) => {
                           const workTime = item.type === 'despesa' ? calcWorkTime(item.amount, workConfig.income, workConfig.hoursPerDay, workConfig.workDaysPerMonth) : null;
                           return (
-                            <div key={item.id} className={`rounded px-1.5 py-1 text-[10px] sm:text-[11px] ${item.type === 'receita' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
+                            <div key={item.id} className={`rounded px-1.5 py-1 text-[11px] ${item.type === 'receita' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'}`}>
                               <div className="truncate font-medium">{item.title}</div>
                               <div className="truncate">R$ {item.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
-                              {workTime && <div className="truncate opacity-75">⏱ {workTime}</div>}
+                              {workTime && <div className="truncate opacity-75">{workTime} de trabalho</div>}
                             </div>
                           );
                         })}
@@ -406,7 +414,7 @@ export default function ExpenseScheduleManager() {
               </div>
             </div>
 
-            <div className="rounded-xl border bg-background p-4 space-y-3">
+            <div className="min-w-0 rounded-xl border bg-background p-3 space-y-3 sm:p-4">
               {/* Work-time config panel */}
               <div className="rounded-lg border bg-muted/20 overflow-hidden">
                 <button
@@ -499,8 +507,8 @@ export default function ExpenseScheduleManager() {
                     <div key={item.id} className="rounded-lg border p-3">
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0 flex-1">
-                          <p className="font-medium">{item.title}</p>
-                          <p className="text-sm text-muted-foreground">{item.description || 'Sem observações'}</p>
+                          <p className="break-words font-medium">{item.title}</p>
+                          <p className="break-words text-sm text-muted-foreground">{item.description || 'Sem observações'}</p>
                         </div>
                         <div className="text-left sm:text-right">
                           <p className={`font-semibold ${item.type === 'receita' ? 'text-emerald-600' : 'text-rose-600'}`}>

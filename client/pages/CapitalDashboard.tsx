@@ -30,6 +30,10 @@ import GoalAllocationModal from '../components/GoalAllocationModal';
 import CategoryModal from '../components/CategoryModal';
 import BudgetDivision from '../components/BudgetDivision';
 import FinancialInsightsPanel from '../components/FinancialInsightsPanel';
+import OverviewInsight from '../components/OverviewInsight';
+import AccountsCards from '../components/AccountsCards';
+import EntityAvatar, { SectionTitle } from '../components/EntityAvatar';
+import { groupByDay } from '../lib/overview-insights';
 import DataBackupCard from '../components/DataBackupCard';
 import ExpenseScheduleManager from '../components/ExpenseScheduleManager';
 import ExpensePieChart from '../components/charts/ExpensePieChart';
@@ -62,7 +66,13 @@ import {
   ArrowRight,
   Trash2,
   BarChart3,
-  Bot
+  Bot,
+  LayoutGrid,
+  ArrowLeftRight,
+  PieChart,
+  CalendarRange as CalendarRangeIcon,
+  LineChart,
+  Sparkles
 } from 'lucide-react';
 
 interface DashboardCardProps {
@@ -134,9 +144,10 @@ function RecentTransaction({ description, amount, category, date, type }: Recent
   }).format(new Date(date));
 
   return (
-    <div className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/10 transition-colors">
-      <div className="flex-1">
-        <p className="text-sm font-medium">{description}</p>
+    <div className="flex items-center gap-3 py-2.5">
+      <EntityAvatar name={category || description} size="sm" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium">{description}</p>
         <div className="flex items-center gap-2 mt-1">
           <Badge variant="secondary" className="text-xs">
             {category}
@@ -145,7 +156,7 @@ function RecentTransaction({ description, amount, category, date, type }: Recent
         </div>
       </div>
       <div className={`text-sm font-medium ${
-        type === 'receita' ? 'text-green-600' : 'text-red-600'
+        type === 'receita' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
       }`}>
         {type === 'receita' ? '+' : '-'}{formattedAmount}
       </div>
@@ -251,7 +262,8 @@ export default function CapitalDashboard() {
     }
   };
 
-  const recentTransactions = getFilteredTransactions().slice(0, 5);
+  const recentTransactions = getFilteredTransactions().slice(0, 8);
+  const recentGroups = groupByDay(recentTransactions.map((t) => ({ ...t, isIncome: t.type === 'receita' })));
 
   const getSaldoTrend = () => {
     const pierreSaldo = summary.saldoMes;
@@ -325,43 +337,31 @@ export default function CapitalDashboard() {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4 sm:space-y-6">
-          <TabsList className="flex w-full h-auto justify-start overflow-x-auto lg:grid lg:grid-cols-8 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <TabsTrigger value="overview" className="shrink-0 whitespace-nowrap text-xs sm:text-sm px-3 py-2">
-              <span className="hidden sm:inline">Visão Geral</span>
-              <span className="sm:hidden">Geral</span>
-            </TabsTrigger>
-            <TabsTrigger value="transactions" className="shrink-0 whitespace-nowrap text-xs sm:text-sm px-3 py-2">
-              <span className="hidden sm:inline">Transações</span>
-              <span className="sm:hidden">Trans.</span>
-            </TabsTrigger>
-            <TabsTrigger value="budget" className="shrink-0 whitespace-nowrap text-xs sm:text-sm px-3 py-2">
-              <span className="hidden sm:inline">Divisão Financeira</span>
-              <span className="sm:hidden">Divisão</span>
-            </TabsTrigger>
-            <TabsTrigger value="schedules" className="shrink-0 whitespace-nowrap text-xs sm:text-sm px-3 py-2">
-              <span className="hidden sm:inline">Agenda</span>
-              <span className="sm:hidden">Agenda</span>
-            </TabsTrigger>
-            <TabsTrigger value="investments" className="shrink-0 whitespace-nowrap text-xs sm:text-sm px-3 py-2">
-              <span className="hidden sm:inline">Investimentos</span>
-              <span className="sm:hidden">Invest.</span>
-            </TabsTrigger>
-            <TabsTrigger value="goals" className="shrink-0 whitespace-nowrap text-xs sm:text-sm px-3 py-2">
-              <span className="hidden sm:inline">Objetivos</span>
-              <span className="sm:hidden">Metas</span>
-            </TabsTrigger>
-            <TabsTrigger value="analytics" className="shrink-0 whitespace-nowrap text-xs sm:text-sm px-3 py-2">
-              <span className="hidden sm:inline">Análises</span>
-              <span className="sm:hidden">Análises</span>
-            </TabsTrigger>
-            <TabsTrigger value="ia" className="shrink-0 whitespace-nowrap text-xs sm:text-sm px-3 py-2">
-              <span className="hidden sm:inline">IA Financeira</span>
-              <span className="sm:hidden flex items-center gap-1"><Bot className="h-3 w-3" />IA</span>
-            </TabsTrigger>
-
+          <TabsList className="flex w-full h-auto justify-start gap-1.5 overflow-x-auto rounded-2xl bg-transparent p-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {([
+              { value: 'overview', label: 'Visão Geral', short: 'Geral', icon: LayoutGrid },
+              { value: 'transactions', label: 'Transações', short: 'Trans.', icon: ArrowLeftRight },
+              { value: 'budget', label: 'Divisão Financeira', short: 'Divisão', icon: PieChart },
+              { value: 'schedules', label: 'Agenda', short: 'Agenda', icon: CalendarRangeIcon },
+              { value: 'investments', label: 'Investimentos', short: 'Invest.', icon: LineChart },
+              { value: 'goals', label: 'Objetivos', short: 'Metas', icon: Target },
+              { value: 'analytics', label: 'Análises', short: 'Análises', icon: BarChart3 },
+              { value: 'ia', label: 'IA Financeira', short: 'IA', icon: Bot },
+            ] as const).map((tab) => (
+              <TabsTrigger
+                key={tab.value}
+                value={tab.value}
+                className="shrink-0 gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-3.5 py-2 text-xs text-muted-foreground shadow-none transition-colors data-[state=active]:border-emerald-500/40 data-[state=active]:bg-emerald-500/15 data-[state=active]:text-emerald-700 data-[state=active]:shadow-none dark:data-[state=active]:text-emerald-300 sm:text-sm"
+              >
+                <tab.icon className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{tab.label}</span>
+                <span className="sm:hidden">{tab.short}</span>
+              </TabsTrigger>
+            ))}
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
+            <OverviewInsight onOpenAI={() => setActiveTab('ia')} />
             {/* KPI Cards */}
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-2 sm:gap-4">
               <DashboardCard
@@ -418,7 +418,8 @@ export default function CapitalDashboard() {
             </div>
 
             <FinancialInsightsPanel />
-          <DataBackupCard />
+            <AccountsCards />
+            <DataBackupCard />
 
             {/* Indicador de Filtros Ativos */}
             {(filters.startDate || filters.endDate) && (
@@ -658,17 +659,32 @@ export default function CapitalDashboard() {
                     Suas últimas movimentações financeiras
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-2">
-                  {recentTransactions.length > 0 ? (
-                    recentTransactions.map((transaction) => (
-                      <RecentTransaction
-                        key={transaction.id}
-                        description={transaction.description}
-                        amount={transaction.amount}
-                        category={transaction.categoryName || transaction.category}
-                        date={transaction.date}
-                        type={transaction.type}
-                      />
+                <CardContent className="space-y-4">
+                  {recentGroups.length > 0 ? (
+                    recentGroups.map((group) => (
+                      <div key={group.key}>
+                        <div className="mb-1 flex items-center justify-between gap-2">
+                          <SectionTitle>
+                            {format(group.date, "EEEE, dd 'de' MMMM", { locale: ptBR })}
+                          </SectionTitle>
+                          <span className="shrink-0 text-xs font-medium text-muted-foreground">
+                            {group.expenseTotal > 0 && <span className="text-red-600 dark:text-red-400">-{formatCurrency(group.expenseTotal)}</span>}
+                            {group.incomeTotal > 0 && <span className="ml-2 text-emerald-600 dark:text-emerald-400">+{formatCurrency(group.incomeTotal)}</span>}
+                          </span>
+                        </div>
+                        <div className="divide-y divide-border/50">
+                          {group.items.map((transaction) => (
+                            <RecentTransaction
+                              key={transaction.id}
+                              description={transaction.description}
+                              amount={transaction.amount}
+                              category={transaction.categoryName || transaction.category}
+                              date={transaction.date}
+                              type={transaction.type}
+                            />
+                          ))}
+                        </div>
+                      </div>
                     ))
                   ) : (
                     <div className="text-center py-8 text-muted-foreground/70">
@@ -1139,6 +1155,17 @@ export default function CapitalDashboard() {
 
         </Tabs>
       </div>
+
+      {activeTab !== 'ia' && (
+        <button
+          type="button"
+          onClick={() => setActiveTab('ia')}
+          aria-label="Abrir IA Financeira"
+          className="fixed bottom-20 right-4 z-40 sm:bottom-6 sm:right-6 flex h-14 w-14 items-center justify-center rounded-full bg-card text-primary shadow-lg ring-2 ring-transparent transition-transform hover:scale-105 [background:linear-gradient(hsl(var(--card)),hsl(var(--card)))_padding-box,linear-gradient(135deg,#38bdf8,#a78bfa,#34d399)_border-box] border-2 border-transparent"
+        >
+          <Sparkles className="h-6 w-6" />
+        </button>
+      )}
     </div>
   );
 }

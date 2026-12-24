@@ -37,6 +37,10 @@ import { format, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '../lib/utils';
 import Icon from './ui/Icon';
+import EntityAvatar, { CardSkeleton, SectionTitle } from './EntityAvatar';
+import { groupByDay } from '../lib/overview-insights';
+
+const PAGE_SIZE = 30;
 
 interface TransactionListProps {
   showFilters?: boolean;
@@ -100,6 +104,8 @@ export default function TransactionList({ showFilters = true }: TransactionListP
   const [pierreLoading, setPierreLoading] = useState(false);
   const [pierreError, setPierreError] = useState<string | null>(null);
   const [showPierreTransactions, setShowPierreTransactions] = usePersistentState('capital_tx_show_pierre',true);
+  const [page, setPage] = useState(0);
+  const [pierreConfigured, setPierreConfigured] = useState<boolean | null>(null);
 
   // Fetch Pierre transactions on mount
   useEffect(() => {
@@ -119,9 +125,10 @@ export default function TransactionList({ showFilters = true }: TransactionListP
           throw new Error(errorData.error || `API error: ${response.statusText}`);
         }
 
-        const data: PierreTransactionsResponse = await response.json();
+        const data: PierreTransactionsResponse & { configured?: boolean } = await response.json();
         if (data.success) {
           setPierreTransactions(data.data || []);
+          setPierreConfigured(data.configured !== false);
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Erro ao buscar transações do Pierre';
@@ -303,12 +310,18 @@ export default function TransactionList({ showFilters = true }: TransactionListP
       .filter((transaction) => isDespesaType(transaction.type))
       .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0);
 
+    const maiorGasto = filteredTransactions
+      .filter((transaction) => isDespesaType(transaction.type))
+      .reduce((max, transaction) => Math.max(max, Math.abs(transaction.amount)), 0);
     return {
       receitas,
       despesas,
       saldo: receitas - despesas,
+      maiorGasto,
     };
   }, [filteredTransactions]);
+
+  useEffect(() => { setPage(0); }, [searchTerm, filters.type, filters.startDate, filters.endDate, selectedMonth, sortField, sortDirection]);
 
   const handleSearch = () => {
     setFilters({ ...filters, search: searchTerm });
@@ -394,6 +407,15 @@ export default function TransactionList({ showFilters = true }: TransactionListP
         </Alert>
       )}
 
+      {pierreConfigured === false && showPierreTransactions && (
+        <Alert>
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            O Pierre ainda não está conectado nesta publicação. A lista mostra só transações manuais e importadas.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {/* Barra de Busca e Filtros */}
       {showFilters && (
         <Card>
@@ -437,6 +459,41 @@ export default function TransactionList({ showFilters = true }: TransactionListP
               <Button onClick={handleSearch} className="w-full sm:w-auto">
                 Buscar
               </Button>
+            </div>
+
+            {/* Filtros rápidos em pílulas */}
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtro rápido por tipo">
+              {([
+                { label: 'Todas', value: undefined },
+                { label: 'Receitas', value: 'receita' as TransactionType },
+                { label: 'Despesas', value: 'despesa' as TransactionType },
+              ]).map((option) => (
+                <button
+                  key={option.label}
+                  type="button"
+                  onClick={() => setFilters({ ...filters, type: option.value })}
+                  className={cn(
+                    'rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors',
+                    filters.type === option.value
+                      ? 'bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/40 dark:text-emerald-300'
+                      : 'bg-muted/70 text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {option.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setShowPierreTransactions(!showPierreTransactions)}
+                className={cn(
+                  'rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors',
+                  showPierreTransactions
+                    ? 'bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/40 dark:text-emerald-300'
+                    : 'bg-muted/70 text-muted-foreground hover:text-foreground',
+                )}
+              >
+                Pierre
+              </button>
             </div>
 
             {/* Filtro Rápido por Mês */}
@@ -615,7 +672,7 @@ export default function TransactionList({ showFilters = true }: TransactionListP
       )}
 
       {/* Totais das transações filtradas */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">Total de Receitas</CardTitle>
@@ -623,7 +680,7 @@ export default function TransactionList({ showFilters = true }: TransactionListP
           <CardContent>
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-green-600" />
-              <span className="text-2xl font-bold text-green-600">
+              <span className="break-all text-lg font-bold text-emerald-600 dark:text-emerald-400 sm:text-2xl">
                 {formatCurrency(filteredTotals.receitas)}
               </span>
             </div>
@@ -637,8 +694,22 @@ export default function TransactionList({ showFilters = true }: TransactionListP
           <CardContent>
             <div className="flex items-center gap-2">
               <TrendingDown className="h-4 w-4 text-red-600" />
-              <span className="text-2xl font-bold text-red-600">
+              <span className="break-all text-lg font-bold text-red-600 dark:text-red-400 sm:text-2xl">
                 {formatCurrency(filteredTotals.despesas)}
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Maior Gasto</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center gap-2">
+              <TrendingDown className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
+              <span className="break-all text-xl font-bold sm:text-2xl">
+                {formatCurrency(filteredTotals.maiorGasto)}
               </span>
             </div>
           </CardContent>
@@ -651,7 +722,7 @@ export default function TransactionList({ showFilters = true }: TransactionListP
           <CardContent>
             <div className="flex items-center gap-2">
               <Wallet className={`h-4 w-4 ${filteredTotals.saldo >= 0 ? 'text-green-600' : 'text-red-600'}`} />
-              <span className={`text-2xl font-bold ${filteredTotals.saldo >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+              <span className={`break-all text-lg font-bold sm:text-2xl ${filteredTotals.saldo >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                 {formatCurrency(filteredTotals.saldo)}
               </span>
             </div>
@@ -693,83 +764,76 @@ export default function TransactionList({ showFilters = true }: TransactionListP
           </div>
         </CardHeader>
         <CardContent>
-          {filteredTransactions.length === 0 ? (
+          {pierreLoading && filteredTransactions.length === 0 ? (
+            <CardSkeleton lines={5} />
+          ) : filteredTransactions.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground/80">
               <Search className="h-12 w-12 mx-auto mb-4 text-muted-foreground/40" />
               <p className="text-lg">Nenhuma transação encontrada</p>
               <p className="text-sm">Tente ajustar os filtros ou adicionar novas transações</p>
+              <Button variant="outline" size="sm" className="mt-4" onClick={clearFilters}>
+                Limpar filtros
+              </Button>
             </div>
           ) : (
-            <div className="space-y-2">
-              {filteredTransactions.map((transaction) => {
-                const category = transaction.source === 'pierre' ? null : getCategoryInfo(transaction.category);
-                const isRegular = transaction.source === 'manual' || transaction.source === 'import';
-                return (
-                  <div
-                    key={transaction.id}
-                    className={`flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-lg border border-border hover:bg-muted/10 transition-colors ${
-                      transaction.source === 'pierre' ? 'border-purple-300/40 bg-purple-500/10 dark:border-purple-400/30 dark:bg-purple-500/10' : ''
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 flex-1">
-                      <div className="flex-shrink-0">
-                        {category?.icon ? (
-                          <Icon name={category.icon} size={20} />
-                        ) : (
-                          <CircleDollarSign className="h-5 w-5 text-muted-foreground" />
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-medium truncate">{transaction.description}</h3>
-                        <div className="flex flex-wrap items-center gap-2 mt-1">
-                          <Badge
-                            variant={transaction.type === 'receita' || transaction.type === 'CREDIT' ? 'default' : 'secondary'}
-                            className={transaction.type === 'receita' || transaction.type === 'CREDIT' ? 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200' : 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200'}
-                          >
-                            {category?.name || transaction.categoryName || transaction.category}
-                          </Badge>
-                          <span className="text-sm text-muted-foreground">
-                            {formatDate(transaction.date)}
-                          </span>
-                          {transaction.account_name && (
-                            <span className="text-xs text-muted-foreground">
-                              {transaction.account_name}
-                            </span>
-                          )}
-                          {getSourceBadge(transaction.source)}
-                          {getStatusBadge(transaction.status)}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between sm:justify-end gap-3">
-                      <div className={`text-lg font-semibold ${getTransactionColor(transaction.type)}`}>
-                        {isReceitaType(transaction.type) ? '+' : '-'}
-                        {formatCurrency(Math.abs(transaction.amount))}
-                      </div>
-                      <div className="flex gap-1 flex-shrink-0">
-                        {isRegular && (
-                          <>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleEdit(transaction as Transaction)}
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleDelete(transaction.id)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </>
-                        )}
-                      </div>
-                    </div>
+            <div className="space-y-5">
+              {groupByDay(
+                filteredTransactions
+                  .slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE)
+                  .map((t) => ({ ...t, isIncome: isReceitaType(t.type) })),
+              ).map((group) => (
+                <div key={group.key}>
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <SectionTitle>{format(group.date, "EEEE, dd 'de' MMMM", { locale: ptBR })}</SectionTitle>
+                    <span className="shrink-0 text-xs font-medium">
+                      {group.expenseTotal > 0 && <span className="text-red-600 dark:text-red-400">-{formatCurrency(group.expenseTotal)}</span>}
+                      {group.incomeTotal > 0 && <span className="ml-2 text-emerald-600 dark:text-emerald-400">+{formatCurrency(group.incomeTotal)}</span>}
+                    </span>
                   </div>
-                );
-              })}
+                  <div className="divide-y divide-border/50">
+                    {group.items.map((transaction) => {
+                      const category = transaction.source === 'pierre' ? null : getCategoryInfo(transaction.category);
+                      const isRegular = transaction.source === 'manual' || transaction.source === 'import';
+                      return (
+                        <div key={transaction.id} className="flex items-center gap-3 py-3">
+                          <EntityAvatar name={category?.name || transaction.categoryName || transaction.description} size="sm" />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium">{transaction.description}</p>
+                            <p className="truncate text-xs text-muted-foreground">
+                              {category?.name || transaction.categoryName || transaction.category || 'Sem categoria'}
+                              {transaction.account_name ? ` · ${transaction.account_name}` : ''}
+                              {transaction.source === 'pierre' ? ' · Pierre' : transaction.source === 'import' ? ' · Importado' : ''}
+                              {transaction.status === 'PENDING' ? ' · Pendente' : ''}
+                            </p>
+                          </div>
+                          <span className={cn('shrink-0 text-sm font-semibold', getTransactionColor(transaction.type))}>
+                            {isReceitaType(transaction.type) ? '+' : '-'}{formatCurrency(Math.abs(transaction.amount))}
+                          </span>
+                          {isRegular && (
+                            <div className="flex shrink-0 gap-0.5">
+                              <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Editar transação" onClick={() => handleEdit(transaction as unknown as Transaction)}>
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Excluir transação" onClick={() => handleDelete(transaction.id)}>
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
+                <p className="text-xs text-muted-foreground">
+                  Mostrando {filteredTransactions.length === 0 ? 0 : page * PAGE_SIZE + 1}–{Math.min(filteredTransactions.length, page * PAGE_SIZE + PAGE_SIZE)} de {filteredTransactions.length}
+                </p>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage(page - 1)}>Anterior</Button>
+                  <Button variant="outline" size="sm" disabled={(page + 1) * PAGE_SIZE >= filteredTransactions.length} onClick={() => setPage(page + 1)}>Próxima</Button>
+                </div>
+              </div>
             </div>
           )}
         </CardContent>

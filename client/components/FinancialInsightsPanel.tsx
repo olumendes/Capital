@@ -27,8 +27,24 @@ import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Progress } from './ui/progress';
+import { Switch } from './ui/switch';
+import { CardSkeleton, SectionTitle } from './EntityAvatar';
 
 const HIDDEN_INSIGHTS_KEY = 'capital_hidden_insights';
+const AGENTS_KEY = 'capital_attention_agents';
+
+interface AttentionAgent {
+  id: 'compromissos' | 'recorrentes' | 'duplicidades';
+  name: string;
+  description: string;
+  frequency: string;
+}
+
+const ATTENTION_AGENTS: AttentionAgent[] = [
+  { id: 'compromissos', name: 'Guardião de compromissos', description: 'Avisa parcelas, faturas e recorrentes dos próximos 30 dias.', frequency: 'A cada abertura' },
+  { id: 'recorrentes', name: 'Caçador de assinaturas', description: 'Detecta cobranças mensais repetidas e estima a próxima.', frequency: 'A cada abertura' },
+  { id: 'duplicidades', name: 'Detector de duplicidades', description: 'Sinaliza cobranças iguais em poucos dias e categorias acelerando.', frequency: 'A cada abertura' },
+];
 
 function currency(value: number) {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
@@ -50,6 +66,22 @@ export default function FinancialInsightsPanel() {
   const [installmentsPayload, setInstallmentsPayload] = useState<unknown>(null);
   const [billsPayload, setBillsPayload] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
+  const [agentsOn, setAgentsOn] = useState<Record<string, boolean>>(() => {
+    try {
+      const saved = localStorage.getItem(AGENTS_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+  const agentEnabled = (id: string) => agentsOn[id] !== false;
+  const toggleAgent = (id: string, on: boolean) => {
+    setAgentsOn((current) => {
+      const next = { ...current, [id]: on };
+      localStorage.setItem(AGENTS_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
   const [hidden, setHidden] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(HIDDEN_INSIGHTS_KEY);
@@ -96,9 +128,9 @@ export default function FinancialInsightsPanel() {
     return { recurring, duplicates, installments, upcoming, categoryChange };
   }, [pierreTransactions, manualTransactions, categories, installmentsPayload, billsPayload]);
 
-  const visibleUpcoming = insights.upcoming.filter((item) => !hidden.includes(item.id));
-  const visibleRecurring = insights.recurring.filter((item) => !hidden.includes(item.id));
-  const visibleDuplicates = insights.duplicates.filter((item) => !hidden.includes(item.id));
+  const visibleUpcoming = agentEnabled('compromissos') ? insights.upcoming.filter((item) => !hidden.includes(item.id)) : [];
+  const visibleRecurring = agentEnabled('recorrentes') ? insights.recurring.filter((item) => !hidden.includes(item.id)) : [];
+  const visibleDuplicates = agentEnabled('duplicidades') ? insights.duplicates.filter((item) => !hidden.includes(item.id)) : [];
   const upcomingTotal = visibleUpcoming.reduce((sum, item) => sum + item.amount, 0);
   const recurringTotal = visibleRecurring.reduce((sum, item) => sum + item.amount, 0);
 
@@ -143,10 +175,7 @@ export default function FinancialInsightsPanel() {
       </CardHeader>
       <CardContent className="space-y-5">
         {loading ? (
-          <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Analisando compromissos e padrões...
-          </div>
+          <CardSkeleton lines={4} />
         ) : (
           <>
             <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -253,7 +282,7 @@ export default function FinancialInsightsPanel() {
               </section>
             </div>
 
-            {(visibleDuplicates.length > 0 || insights.categoryChange) && (
+            {agentEnabled('duplicidades') && (visibleDuplicates.length > 0 || insights.categoryChange) && (
               <div className="grid gap-3 md:grid-cols-2">
                 {visibleDuplicates.slice(0, 1).map((duplicate) => (
                   <div key={duplicate.id} className="flex gap-3 rounded-xl border border-amber-300/50 bg-amber-500/10 p-3">
@@ -282,6 +311,27 @@ export default function FinancialInsightsPanel() {
                 )}
               </div>
             )}
+            <div>
+              <SectionTitle className="mb-2">Agentes de atenção</SectionTitle>
+              <div className="grid gap-3 md:grid-cols-3">
+                {ATTENTION_AGENTS.map((agent) => (
+                  <div key={agent.id} className="rounded-xl border border-border/70 p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-sm font-semibold">{agent.name}</p>
+                      <Switch
+                        checked={agentEnabled(agent.id)}
+                        onCheckedChange={(on) => toggleAgent(agent.id, on)}
+                        aria-label={`Ativar ${agent.name}`}
+                      />
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{agent.description}</p>
+                    <p className="mt-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                      {agentEnabled(agent.id) ? 'Ativo' : 'Pausado'} · {agent.frequency}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </>
         )}
       </CardContent>

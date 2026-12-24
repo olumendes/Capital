@@ -46,7 +46,7 @@ export interface DBTransaction {
   description: string;
   amount: number;
   date: string;
-  source: 'manual' | 'open-finance' | 'importacao';
+  source: 'manual' | 'open-finance' | 'importacao' | 'pierre';
   source_details?: string; // JSON
   tags?: string; // JSON array
   created_at: string;
@@ -75,6 +75,7 @@ export interface DBGoal {
   target_amount: number;
   current_amount: number;
   target_date?: string;
+  image_url?: string;
   description?: string;
   status: 'active' | 'completed' | 'paused';
   created_at: string;
@@ -124,6 +125,21 @@ export interface DBBudgetAllocation {
   created_at: string;
 }
 
+export interface DBExpenseSchedule {
+  id: string;
+  user_id: string;
+  title: string;
+  amount: number;
+  category_id?: string;
+  type: 'receita' | 'despesa';
+  frequency: 'none' | 'weekly' | 'biweekly' | 'monthly' | 'yearly';
+  next_due_date: string;
+  description?: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 // Tipos para requisições da API
 export interface CreateTransactionRequest {
   type: 'receita' | 'despesa';
@@ -131,7 +147,7 @@ export interface CreateTransactionRequest {
   description: string;
   amount: number;
   date: string;
-  source?: 'manual' | 'open-finance' | 'importacao';
+  source?: 'manual' | 'open-finance' | 'importacao' | 'pierre';
   source_details?: any;
   tags?: string[];
 }
@@ -158,6 +174,7 @@ export interface UpdateInvestmentRequest extends Partial<CreateInvestmentRequest
 export interface CreateGoalRequest {
   title: string;
   target_amount: number;
+  image_url?: string;
   target_date?: string;
   description?: string;
 }
@@ -184,6 +201,7 @@ export interface CreateBudgetCategoryRequest {
   division_id: string;
   name: string;
   allocated_amount: number;
+  percentage: number;
   icon?: string;
   color?: string;
 }
@@ -205,6 +223,21 @@ export interface CreateGoalAllocationRequest {
   amount: number;
 }
 
+export interface CreateExpenseScheduleRequest {
+  title: string;
+  amount: number;
+  category_id?: string;
+  type?: 'receita' | 'despesa';
+  frequency?: 'none' | 'weekly' | 'biweekly' | 'monthly' | 'yearly';
+  next_due_date?: string;
+  description?: string;
+  is_active?: boolean;
+}
+
+export interface UpdateExpenseScheduleRequest extends Partial<CreateExpenseScheduleRequest> {
+  id: string;
+}
+
 // Respostas da API
 export interface ApiResponse<T = any> {
   success: boolean;
@@ -224,9 +257,14 @@ export interface PaginatedResponse<T> extends ApiResponse<T[]> {
 
 // Configuração de ambiente Cloudflare
 export interface CloudflareEnv {
-  DB: D1Database;
+  DB: any; // Fallback para D1Database
   JWT_SECRET: string;
   ENVIRONMENT: string;
+  ASSETS?: { fetch: (request: Request) => Promise<Response> };
+  VITE_PIERRE_API_KEY?: string;
+  VITE_IMGBB_API_KEY?: string;
+  IMGBB_API_KEY?: string;
+  GEMINI_API_KEY?: string;
 }
 
 // Contexto de requisição autenticada

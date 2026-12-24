@@ -2,7 +2,7 @@
 
 export type TransactionType = 'receita' | 'despesa';
 
-export type TransactionSource = 'manual' | 'open-finance' | 'importacao';
+export type TransactionSource = 'manual' | 'open-finance' | 'importacao' | 'pierre';
 
 export type RecurrenceFrequency = 'diario' | 'semanal' | 'mensal' | 'anual';
 
@@ -39,12 +39,7 @@ export interface Transaction {
   amount: number;
   date: string; // ISO date string
   source: TransactionSource;
-  sourceDetails?: {
-    bank?: string;
-    account?: string;
-    card?: string;
-    fileName?: string; // Para importações de arquivo
-  };
+  sourceDetails?: Record<string, any>;
   tags?: string[];
   yieldConfig?: YieldConfig; // Configuração de rendimento (receitas)
   recurrenceConfig?: RecurrenceConfig; // Configuração de recorrência
@@ -114,21 +109,21 @@ export interface ImportData {
 // Categorias padrão do sistema
 export const DEFAULT_CATEGORIES: Category[] = [
   // Receitas
-  { id: 'salario', name: 'Salário', type: 'receita', icon: '💼', color: '#10B981' },
-  { id: 'freelance', name: 'Freelance', type: 'receita', icon: '💻', color: '#059669' },
-  { id: 'investimentos', name: 'Rendimentos', type: 'receita', icon: '📈', color: '#047857' },
-  { id: 'outros-receitas', name: 'Outras Receitas', type: 'receita', icon: '💰', color: '#065F46' },
+  { id: 'salario', name: 'Salário', type: 'receita', icon: 'briefcase', color: '#10B981' },
+  { id: 'freelance', name: 'Freelance', type: 'receita', icon: 'laptop', color: '#059669' },
+  { id: 'investimentos', name: 'Rendimentos', type: 'receita', icon: 'trending-up', color: '#047857' },
+  { id: 'outros-receitas', name: 'Outras Receitas', type: 'receita', icon: 'wallet', color: '#065F46' },
   
   // Despesas
-  { id: 'alimentacao', name: 'Alimentação', type: 'despesa', icon: '🍽️', color: '#EF4444' },
-  { id: 'transporte', name: 'Transporte', type: 'despesa', icon: '🚗', color: '#DC2626' },
-  { id: 'moradia', name: 'Moradia', type: 'despesa', icon: '🏠', color: '#B91C1C' },
-  { id: 'saude', name: 'Saúde', type: 'despesa', icon: '⚕️', color: '#991B1B' },
-  { id: 'educacao', name: 'Educação', type: 'despesa', icon: '📚', color: '#7F1D1D' },
-  { id: 'entretenimento', name: 'Entretenimento', type: 'despesa', icon: '🎬', color: '#F97316' },
-  { id: 'compras', name: 'Compras', type: 'despesa', icon: '���️', color: '#EA580C' },
-  { id: 'servicos', name: 'Serviços', type: 'despesa', icon: '🔧', color: '#C2410C' },
-  { id: 'outros-despesas', name: 'Outras Despesas', type: 'despesa', icon: '📝', color: '#9A3412' },
+  { id: 'alimentacao', name: 'Alimentação', type: 'despesa', icon: 'utensils', color: '#EF4444' },
+  { id: 'transporte', name: 'Transporte', type: 'despesa', icon: 'car', color: '#DC2626' },
+  { id: 'moradia', name: 'Moradia', type: 'despesa', icon: 'home', color: '#B91C1C' },
+  { id: 'saude', name: 'Saúde', type: 'despesa', icon: 'heart-pulse', color: '#991B1B' },
+  { id: 'educacao', name: 'Educação', type: 'despesa', icon: 'book', color: '#7F1D1D' },
+  { id: 'entretenimento', name: 'Entretenimento', type: 'despesa', icon: 'film', color: '#F97316' },
+  { id: 'compras', name: 'Compras', type: 'despesa', icon: 'shopping-bag', color: '#EA580C' },
+  { id: 'servicos', name: 'Serviços', type: 'despesa', icon: 'wrench', color: '#C2410C' },
+  { id: 'outros-despesas', name: 'Outras Despesas', type: 'despesa', icon: 'file-text', color: '#9A3412' },
 ];
 
 // Tipos para Open Finance (preparação futura)

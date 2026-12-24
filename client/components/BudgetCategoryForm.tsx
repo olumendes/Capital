@@ -8,6 +8,7 @@ import { Textarea } from './ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { PlusCircle, Wallet, Edit2 } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
+import Icon, { ICON_OPTIONS, normalizeIconName } from './ui/Icon';
 
 interface BudgetCategoryFormProps {
   children: React.ReactNode;
@@ -19,34 +20,20 @@ interface BudgetCategoryFormProps {
 export default function BudgetCategoryForm({ children, open, onOpenChange, editCategory }: BudgetCategoryFormProps) {
   const { addCategory, updateCategory } = useBudget();
   const { toast } = useToast();
-  
-  const [formData, setFormData] = useState({
-    name: editCategory?.name || '',
-    monthlyLimit: editCategory?.monthlyLimit?.toString() || '',
-    description: editCategory?.description || '',
-    icon: editCategory?.icon || '💰',
-    color: editCategory?.color || '#3b82f6'
+
+  const getInitialFormData = () => ({
+    name: editCategory?.name ?? '',
+    monthlyLimit: editCategory?.monthlyLimit?.toString() ?? '',
+    description: editCategory?.description ?? '',
+    icon: normalizeIconName(editCategory?.icon),
+    color: editCategory?.color ?? '#3b82f6'
   });
+
+  const [formData, setFormData] = useState(getInitialFormData());
 
   // Atualizar o form quando editCategory mudar
   useEffect(() => {
-    if (editCategory) {
-      setFormData({
-        name: editCategory.name,
-        monthlyLimit: editCategory.monthlyLimit.toString(),
-        description: editCategory.description || '',
-        icon: editCategory.icon,
-        color: editCategory.color
-      });
-    } else {
-      setFormData({
-        name: '',
-        monthlyLimit: '',
-        description: '',
-        icon: '💰',
-        color: '#3b82f6'
-      });
-    }
+    setFormData(getInitialFormData());
   }, [editCategory]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -102,7 +89,7 @@ export default function BudgetCategoryForm({ children, open, onOpenChange, editC
       name: '',
       monthlyLimit: '',
       description: '',
-      icon: '💰',
+      icon: 'dollar-sign',
       color: '#3b82f6'
     });
 
@@ -153,7 +140,7 @@ export default function BudgetCategoryForm({ children, open, onOpenChange, editC
                     className="h-auto p-2 justify-start"
                     onClick={() => selectDefaultCategory(cat)}
                   >
-                    <span className="mr-2">{cat.icon}</span>
+                    <Icon name={cat.icon} size={16} className="mr-2 shrink-0" />
                     <span className="text-xs">{cat.name}</span>
                   </Button>
                 ))}
@@ -166,31 +153,37 @@ export default function BudgetCategoryForm({ children, open, onOpenChange, editC
             <Label htmlFor="name">Nome da Categoria *</Label>
             <Input
               id="name"
-              value={formData.name}
+              value={formData.name ?? ''}
               onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
               placeholder="Ex: Alimentação, Transporte..."
             />
           </div>
 
           {/* Ícone e Cor */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="icon">Ícone</Label>
-              <Input
-                id="icon"
-                value={formData.icon}
-                onChange={(e) => setFormData(prev => ({ ...prev, icon: e.target.value }))}
-                placeholder="🍽️"
-                className="text-center text-xl"
-                maxLength={2}
-              />
+              <Label>Ícone</Label>
+              <div className="grid grid-cols-8 gap-1.5 max-h-36 overflow-y-auto pr-1">
+                {ICON_OPTIONS.map((icon) => (
+                  <button
+                    key={icon}
+                    type="button"
+                    aria-label={icon}
+                    aria-pressed={formData.icon === icon}
+                    className={`flex items-center justify-center rounded-md border p-2 transition-colors ${formData.icon === icon ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40' : 'border-border hover:bg-muted'}`}
+                    onClick={() => setFormData(prev => ({ ...prev, icon }))}
+                  >
+                    <Icon name={icon} size={18} />
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="color">Cor</Label>
               <Input
                 id="color"
                 type="color"
-                value={formData.color}
+                value={formData.color ?? '#3b82f6'}
                 onChange={(e) => setFormData(prev => ({ ...prev, color: e.target.value }))}
                 className="h-10 w-full"
               />
@@ -205,7 +198,7 @@ export default function BudgetCategoryForm({ children, open, onOpenChange, editC
               type="number"
               step="any"
               min="0"
-              value={formData.monthlyLimit}
+              value={formData.monthlyLimit ?? ''}
               onChange={(e) => setFormData(prev => ({ ...prev, monthlyLimit: e.target.value }))}
               placeholder="Ex: 800,00"
             />
@@ -216,7 +209,7 @@ export default function BudgetCategoryForm({ children, open, onOpenChange, editC
             <Label htmlFor="description">Descrição (opcional)</Label>
             <Textarea
               id="description"
-              value={formData.description}
+              value={formData.description ?? ''}
               onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
               placeholder="Descreva que tipo de gastos entram nesta categoria..."
               rows={3}
@@ -225,16 +218,16 @@ export default function BudgetCategoryForm({ children, open, onOpenChange, editC
 
           {/* Preview da categoria */}
           {formData.name && formData.monthlyLimit && (
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-              <h4 className="font-medium text-gray-900 mb-1 flex items-center gap-2">
-                <span style={{ color: formData.color }}>{formData.icon}</span>
+            <div className="bg-muted/50 border border-border rounded-lg p-3">
+              <h4 className="font-medium text-foreground mb-1 flex items-center gap-2">
+                <Icon name={formData.icon} size={18} style={{ color: formData.color }} />
                 {formData.name}
               </h4>
-              <p className="text-sm text-gray-600 mb-2">
+              <p className="text-sm text-muted-foreground mb-2">
                 Limite: R$ {parseFloat(formData.monthlyLimit.replace(',', '.') || '0').toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
               </p>
               {formData.description && (
-                <p className="text-xs text-gray-500">{formData.description}</p>
+                <p className="text-xs text-muted-foreground">{formData.description}</p>
               )}
             </div>
           )}

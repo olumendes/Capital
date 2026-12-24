@@ -6,7 +6,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Alert, AlertDescription } from './ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { Wallet, Loader2, AlertCircle } from 'lucide-react';
+import { Wallet, Loader2, AlertCircle, CheckCircle2, Lock, Smartphone } from 'lucide-react';
 
 export default function AuthScreen() {
   const { login, register, error, isLoading, clearError, enterDemoMode } = useAuth();
@@ -66,7 +66,7 @@ export default function AuthScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
@@ -74,9 +74,9 @@ export default function AuthScreen() {
             <div className="h-10 w-10 bg-blue-600 rounded-lg flex items-center justify-center">
               <Wallet className="h-6 w-6 text-white" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">Capital</h1>
+            <h1 className="text-2xl font-bold text-foreground">Capital</h1>
           </div>
-          <p className="text-gray-600 mt-2">Controle Financeiro Pessoal</p>
+          <p className="text-muted-foreground mt-2">Controle Financeiro Pessoal</p>
         </div>
 
         <Card>
@@ -226,7 +226,7 @@ export default function AuthScreen() {
 
             <div className="mt-6 pt-6 border-t">
               <div className="text-center">
-                <p className="text-sm text-gray-600 mb-3">Quer testar a ferramenta?</p>
+                <p className="text-sm text-muted-foreground mb-3">Quer testar a ferramenta?</p>
                 <Button
                   type="button"
                   variant="outline"
@@ -241,10 +241,10 @@ export default function AuthScreen() {
         </Card>
 
         {/* Info adicional */}
-        <div className="mt-6 text-center text-sm text-gray-600">
-          <p>✅ Dados sincronizados na nuvem</p>
-          <p>🔒 Acesso seguro de qualquer dispositivo</p>
-          <p>📱 Funciona offline após primeiro acesso</p>
+        <div className="mt-6 text-center text-sm text-muted-foreground">
+          <p className="flex items-center justify-center gap-1.5"><CheckCircle2 className="h-4 w-4" /> Dados sincronizados na nuvem</p>
+          <p className="flex items-center justify-center gap-1.5"><Lock className="h-4 w-4" /> Acesso seguro de qualquer dispositivo</p>
+          <p className="flex items-center justify-center gap-1.5"><Smartphone className="h-4 w-4" /> Funciona offline após primeiro acesso</p>
         </div>
       </div>
     </div>

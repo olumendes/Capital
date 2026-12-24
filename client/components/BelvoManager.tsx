@@ -195,7 +195,7 @@ export default function BelvoManager({ open, onOpenChange }: BelvoManagerProps) 
                     <Building2 className="h-4 w-4 text-blue-600" />
                     <div>
                       <p className="text-2xl font-bold">{stats.connectedBanks}</p>
-                      <p className="text-sm text-gray-600">Bancos Conectados</p>
+                      <p className="text-sm text-muted-foreground">Bancos Conectados</p>
                     </div>
                   </div>
                 </CardContent>
@@ -207,7 +207,7 @@ export default function BelvoManager({ open, onOpenChange }: BelvoManagerProps) 
                     <CreditCard className="h-4 w-4 text-green-600" />
                     <div>
                       <p className="text-2xl font-bold">{stats.totalAccounts}</p>
-                      <p className="text-sm text-gray-600">Contas</p>
+                      <p className="text-sm text-muted-foreground">Contas</p>
                     </div>
                   </div>
                 </CardContent>
@@ -219,7 +219,7 @@ export default function BelvoManager({ open, onOpenChange }: BelvoManagerProps) 
                     <DollarSign className="h-4 w-4 text-emerald-600" />
                     <div>
                       <p className="text-lg font-bold">{formatCurrency(stats.totalBalance)}</p>
-                      <p className="text-sm text-gray-600">Saldo Total</p>
+                      <p className="text-sm text-muted-foreground">Saldo Total</p>
                     </div>
                   </div>
                 </CardContent>
@@ -231,7 +231,7 @@ export default function BelvoManager({ open, onOpenChange }: BelvoManagerProps) 
                     <Activity className="h-4 w-4 text-purple-600" />
                     <div>
                       <p className="text-2xl font-bold">{stats.totalTransactions}</p>
-                      <p className="text-sm text-gray-600">Transações</p>
+                      <p className="text-sm text-muted-foreground">Transações</p>
                     </div>
                   </div>
                 </CardContent>
@@ -262,7 +262,7 @@ export default function BelvoManager({ open, onOpenChange }: BelvoManagerProps) 
             {stats.lastSync && (
               <Card>
                 <CardContent className="p-4">
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Clock className="h-4 w-4" />
                     Última sincronização: {formatDate(stats.lastSync.toISOString())}
                   </div>
@@ -285,8 +285,8 @@ export default function BelvoManager({ open, onOpenChange }: BelvoManagerProps) 
                 <Card>
                   <CardContent className="p-6 text-center">
                     <Building2 className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                    <p className="text-gray-500">Nenhuma conexão bancária configurada</p>
-                    <p className="text-sm text-gray-400 mt-1">
+                    <p className="text-muted-foreground">Nenhuma conexão bancária configurada</p>
+                    <p className="text-sm text-muted-foreground mt-1">
                       Conecte seus bancos para importar dados automaticamente
                     </p>
                   </CardContent>
@@ -302,7 +302,7 @@ export default function BelvoManager({ open, onOpenChange }: BelvoManagerProps) 
                             <Badge variant={link.status === 'valid' ? 'default' : 'destructive'}>
                               {link.status}
                             </Badge>
-                            <span className="text-sm text-gray-500">
+                            <span className="text-sm text-muted-foreground">
                               Último acesso: {formatDate(link.last_accessed_at)}
                             </span>
                           </div>
@@ -350,16 +350,16 @@ export default function BelvoManager({ open, onOpenChange }: BelvoManagerProps) 
                       <div className="flex justify-between items-start">
                         <div>
                           <h4 className="font-medium">{account.name}</h4>
-                          <p className="text-sm text-gray-600">
+                          <p className="text-sm text-muted-foreground">
                             {account.institution.name} • {account.type}
                           </p>
                           <div className="flex items-center gap-4 mt-2">
                             <div>
-                              <p className="text-xs text-gray-500">Saldo Atual</p>
+                              <p className="text-xs text-muted-foreground">Saldo Atual</p>
                               <p className="font-medium">{formatCurrency(account.balance.current)}</p>
                             </div>
                             <div>
-                              <p className="text-xs text-gray-500">Saldo Disponível</p>
+                              <p className="text-xs text-muted-foreground">Saldo Disponível</p>
                               <p className="font-medium">{formatCurrency(account.balance.available)}</p>
                             </div>
                           </div>
@@ -383,7 +383,7 @@ export default function BelvoManager({ open, onOpenChange }: BelvoManagerProps) 
           <TabsContent value="transactions" className="space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-lg font-medium">Transações Recentes</h3>
-              <p className="text-sm text-gray-600">{transactions.length} transações</p>
+              <p className="text-sm text-muted-foreground">{transactions.length} transações</p>
             </div>
 
             <ScrollArea className="h-[400px]">
@@ -394,7 +394,7 @@ export default function BelvoManager({ open, onOpenChange }: BelvoManagerProps) 
                       <div className="flex justify-between items-center">
                         <div>
                           <p className="font-medium">{transaction.description}</p>
-                          <p className="text-sm text-gray-600">
+                          <p className="text-sm text-muted-foreground">
                             {transaction.account.name} • {formatDate(transaction.accounting_date)}
                           </p>
                           {transaction.category && (
@@ -409,7 +409,7 @@ export default function BelvoManager({ open, onOpenChange }: BelvoManagerProps) 
                           }`}>
                             {transaction.amount > 0 ? '+' : ''}{formatCurrency(transaction.amount)}
                           </p>
-                          <p className="text-sm text-gray-500">
+                          <p className="text-sm text-muted-foreground">
                             Saldo: {formatCurrency(transaction.balance)}
                           </p>
                         </div>
@@ -445,8 +445,8 @@ export default function BelvoManager({ open, onOpenChange }: BelvoManagerProps) 
                         </Badge>
                         <div className="flex-1">
                           <p className="text-sm font-medium">{log.operation}</p>
-                          <p className="text-sm text-gray-600">{log.message}</p>
-                          <p className="text-xs text-gray-500 mt-1">
+                          <p className="text-sm text-muted-foreground">{log.message}</p>
+                          <p className="text-xs text-muted-foreground mt-1">
                             {formatDate(log.timestamp)}
                           </p>
                         </div>

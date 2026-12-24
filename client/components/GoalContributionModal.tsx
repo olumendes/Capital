@@ -6,7 +6,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
-import { PiggyBank, Plus } from 'lucide-react';
+import { PiggyBank, Plus, Sparkles, Target } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 
 interface GoalContributionModalProps {
@@ -89,8 +89,8 @@ export default function GoalContributionModal({ children, open, onOpenChange }: 
 
         {goals.length === 0 ? (
           <div className="text-center py-8">
-            <p className="text-gray-600">Nenhum objetivo ativo encontrado.</p>
-            <p className="text-sm text-gray-500 mt-1">Crie objetivos na aba "Objetivos" primeiro.</p>
+            <p className="text-muted-foreground">Nenhum objetivo ativo encontrado.</p>
+            <p className="text-sm text-muted-foreground mt-1">Crie objetivos na aba "Objetivos" primeiro.</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -107,10 +107,10 @@ export default function GoalContributionModal({ children, open, onOpenChange }: 
                     return (
                       <SelectItem key={goal.id} value={goal.id}>
                         <div className="flex items-center gap-2 w-full">
-                          <span className="text-lg">{category?.icon || '🎯'}</span>
+                          <span className="text-lg"><Target className="h-4 w-4" /></span>
                           <div className="flex-1 min-w-0">
                             <p className="font-medium truncate">{goal.name}</p>
-                            <div className="flex items-center gap-2 text-xs text-gray-500">
+                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
                               <span>{formatCurrency(goal.currentAmount)} / {formatCurrency(goal.targetAmount)}</span>
                               <span>({goal.progressPercent.toFixed(1)}%)</span>
                             </div>
@@ -147,9 +147,9 @@ export default function GoalContributionModal({ children, open, onOpenChange }: 
                 const newProgress = Math.min(100, (newAmount / goal.targetAmount) * 100);
                 
                 return (
-                  <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                    <h4 className="font-medium text-green-900 mb-2">Preview da Contribuição</h4>
-                    <div className="space-y-1 text-sm text-green-800">
+                  <div className="bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800 rounded-lg p-3">
+                    <h4 className="font-medium text-green-900 dark:text-green-100 mb-2">Preview da Contribuição</h4>
+                    <div className="space-y-1 text-sm text-green-800 dark:text-green-200">
                       <div className="flex justify-between">
                         <span>Valor atual:</span>
                         <span>{formatCurrency(goal.currentAmount)}</span>
@@ -167,8 +167,8 @@ export default function GoalContributionModal({ children, open, onOpenChange }: 
                         <span>{newProgress.toFixed(1)}%</span>
                       </div>
                       {newProgress >= 100 && (
-                        <p className="text-green-700 font-medium mt-2">
-                          🎉 Objetivo será concluído!
+                        <p className="text-green-700 dark:text-green-300 font-medium mt-2 flex items-center gap-2">
+                          <Sparkles className="h-4 w-4" /> Objetivo será concluído!
                         </p>
                       )}
                     </div>

@@ -3,12 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hello world project</title>
+    <meta name="theme-color" content="#2563eb" />
+    <title>Capital</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
 
   <body>
     <div id="root"></div>
 
-    <script type="module" src="/client/App.tsx"></script>
+    <script>
+      const originalFetch = window.fetch.bind(window);
+      window.fetch = async (...args) => {
+        try {
+          const resource = args[0];
+          const input = typeof resource === 'string' ? resource : resource instanceof Request ? resource.url : String(resource);
+          const url = new URL(input, window.location.origin);
+
+          if (url.pathname.startsWith('/api/pierre/')) {
+            const targetUrl = new URL(url.pathname + url.search, 'https://capital.capital-finance.workers.dev');
+            return originalFetch(targetUrl.toString(), args[1]);
+          }
+        } catch (error) {
+          console.warn('API proxy shim error:', error);
+        }
+        return originalFetch(...args);
+      };
+    </script>
+
+    <script type="module" src="/client/main.tsx"></script>
   </body>
 </html>

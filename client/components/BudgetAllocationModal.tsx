@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useBudget } from '../contexts/BudgetContext';
 import { useFinancial } from '../contexts/FinancialContext';
 import { Button } from './ui/button';
@@ -11,6 +11,7 @@ import { useToast } from '../hooks/use-toast';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import BudgetCategoryForm from './BudgetCategoryForm';
+import Icon from './ui/Icon';
 
 interface BudgetAllocationModalProps {
   children: React.ReactNode;
@@ -27,10 +28,69 @@ export default function BudgetAllocationModal({ children, open, onOpenChange }: 
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
   const [showCategoryForm, setShowCategoryForm] = useState(false);
 
+  const [pierreTransactions, setPierreTransactions] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (open) {
+      const fetchPierreTransactions = async () => {
+        try {
+          const now = new Date();
+          const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+          const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+          const params = new URLSearchParams();
+          params.append('startDate', firstDay.toISOString().split('T')[0]);
+          params.append('endDate', lastDay.toISOString().split('T')[0]);
+          params.append('format', 'raw');
+          params.append('includeStatus', 'POSTED');
+
+          const response = await fetch(`/api/pierre/transactions?${params.toString()}`);
+          if (response.ok) {
+            const data = await response.json();
+            if (data.success && Array.isArray(data.data)) {
+              setPierreTransactions(data.data);
+            }
+          }
+        } catch (error) {
+          console.error('Error fetching Pierre transactions:', error);
+        }
+      };
+      fetchPierreTransactions();
+    }
+  }, [open]);
+
   // Pegar todas as despesas (qualquer mês) que ainda não foram alocadas
-  const availableTransactions = getFilteredTransactions()
-    .filter(t => t.type === 'despesa')
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()); // Mais recentes primeiroprimeiroprimeiro
+  const availableTransactions = useMemo(() => {
+    const manualTransactions = getFilteredTransactions()
+      .filter(t => t.type === 'despesa')
+      .map(t => ({
+        id: String(t.id),
+        description: t.description,
+        amount: Math.abs(t.amount),
+        category: t.categoryName || t.category,
+        date: t.date
+      }));
+
+    const pierreDespesas = pierreTransactions
+      .filter(t => t.type === 'DEBIT' || t.amount < 0)
+      .map(t => ({
+        id: `pierre_${t.id}`,
+        description: t.description || t.categoryName || 'Despesa Pierre',
+        amount: Math.abs(t.amount),
+        category: t.categoryName || t.category,
+        date: t.date || new Date().toISOString()
+      }));
+
+    const all = [...manualTransactions, ...pierreDespesas];
+    
+    // Filtra transações que já foram alocadas (existem no expenses do budget)
+    // Opcional: Se já existe em expenses, não mostramos.
+    // O id da transação é salvo no `transactionId` das expenses.
+    // Como o BudgetContext pode já ter auto-alocado o Pierre, pode ser útil
+    // permitir a realocação aqui se o usuário desejar. Mas o prompt pediu apenas
+    // para mostrar as transações do pierre. Vamos deixá-las na lista.
+    return all.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [getFilteredTransactions, pierreTransactions]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,7 +164,7 @@ export default function BudgetAllocationModal({ children, open, onOpenChange }: 
               </SelectTrigger>
               <SelectContent className="max-h-60">
                 {availableTransactions.length === 0 ? (
-                  <div className="p-4 text-center text-gray-500">
+                  <div className="p-4 text-center text-muted-foreground">
                     Nenhuma despesa encontrada
                   </div>
                 ) : (
@@ -117,7 +177,7 @@ export default function BudgetAllocationModal({ children, open, onOpenChange }: 
                             R$ {transaction.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                           </Badge>
                         </div>
-                        <div className="flex justify-between items-center text-xs text-gray-500 mt-1">
+                        <div className="flex justify-between items-center text-xs text-muted-foreground mt-1">
                           <span>{transaction.category}</span>
                           <div className="text-right">
                             <div>{format(new Date(transaction.date), 'dd/MM/yyyy', { locale: ptBR })}</div>
@@ -142,17 +202,17 @@ export default function BudgetAllocationModal({ children, open, onOpenChange }: 
                 </SelectTrigger>
                 <SelectContent className="max-h-60">
                   {categories.length === 0 ? (
-                    <div className="p-4 text-center text-gray-500">
+                    <div className="p-4 text-center text-muted-foreground">
                       Nenhuma categoria de orçamento criada
                     </div>
                   ) : (
                     categories.map((category) => (
                       <SelectItem key={category.id} value={category.id}>
                         <div className="flex items-center gap-2">
-                          <span style={{ color: category.color }}>{category.icon}</span>
+                          <Icon name={category.icon} size={16} style={{ color: category.color }} />
                           <div>
                             <p className="font-medium">{category.name}</p>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-muted-foreground">
                               Limite: R$ {category.monthlyLimit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                             </p>
                           </div>
@@ -173,29 +233,29 @@ export default function BudgetAllocationModal({ children, open, onOpenChange }: 
 
           {/* Preview da alocação */}
           {selectedTransaction && selectedCategory && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <h4 className="font-medium text-blue-900 mb-2">Preview da Alocação</h4>
+            <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+              <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">Preview da Alocação</h4>
               <div className="space-y-1 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-blue-700">Transação:</span>
-                  <span className="font-medium text-blue-900">{selectedTransaction.description}</span>
+                  <span className="text-blue-700 dark:text-blue-300">Transação:</span>
+                  <span className="font-medium text-blue-900 dark:text-blue-100">{selectedTransaction.description}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-blue-700">Valor:</span>
+                  <span className="text-blue-700 dark:text-blue-300">Valor:</span>
                   <span className="font-medium text-red-600">
                     R$ {selectedTransaction.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-blue-700">Categoria:</span>
-                  <span className="font-medium text-blue-900 flex items-center gap-1">
-                    <span style={{ color: selectedCategory.color }}>{selectedCategory.icon}</span>
+                  <span className="text-blue-700 dark:text-blue-300">Categoria:</span>
+                  <span className="font-medium text-blue-900 dark:text-blue-100 flex items-center gap-1">
+                    <Icon name={selectedCategory.icon} size={16} style={{ color: selectedCategory.color }} />
                     {selectedCategory.name}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-blue-700">Data:</span>
-                  <span className="font-medium text-blue-900">
+                  <span className="text-blue-700 dark:text-blue-300">Data:</span>
+                  <span className="font-medium text-blue-900 dark:text-blue-100">
                     {format(new Date(selectedTransaction.date), 'dd/MM/yyyy', { locale: ptBR })}
                   </span>
                 </div>

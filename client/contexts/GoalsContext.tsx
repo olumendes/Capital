@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useCallback, useEffect } from 'react';
 import { Goal, GoalWithStatus, GoalSummary, calculateGoalStatus } from '@shared/goal-types';
-import apiService from '../services/apiService';
+import { apiService } from '../services/apiService';
 import { useAuth } from './AuthContext';
 import type { CreateGoalRequest, UpdateGoalRequest } from '@shared/database-types';
 
@@ -132,11 +132,17 @@ export function GoalsProvider({ children }: { children: React.ReactNode }) {
               currentAmount: Number(g.current_amount) || 0,
               deadline: g.target_date || new Date().toISOString(),
               description: g.description || undefined,
+              imageUrl: g.image_url || undefined,
               createdAt: g.created_at,
               updatedAt: g.updated_at
             }));
-            dispatch({ type: 'LOAD_GOALS', payload: mapped });
-            saveDemoData(mapped);
+            let localGoals: Goal[] = [];
+            try { localGoals = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch {}
+            const goalMap = new Map(localGoals.map(g=>[g.id,g]));
+            mapped.forEach(g=>{ const local=goalMap.get(g.id); if(!local || new Date(g.updatedAt)>=new Date(local.updatedAt)) goalMap.set(g.id,{...g,category:local?.category||g.category}); });
+            const merged = Array.from(goalMap.values());
+            dispatch({ type: 'LOAD_GOALS', payload: merged });
+            saveDemoData(merged);
             return;
           }
         }
@@ -161,15 +167,24 @@ export function GoalsProvider({ children }: { children: React.ReactNode }) {
 
 
   const addGoal = useCallback((goalData: Omit<Goal, 'id' | 'createdAt' | 'updatedAt'>) => {
+    console.log('addGoal called with:', goalData);
+
     (async () => {
       try {
-        const payload: CreateGoalRequest = {
+        const goalPayload = {
           title: goalData.name,
           target_amount: goalData.targetAmount,
+          current_amount: 0,
           target_date: goalData.deadline,
           description: goalData.description,
-        } as any;
-        const created = await apiService.createGoal(payload as any);
+          image_url: goalData.imageUrl,
+        };
+        console.log('Sending to API:', goalPayload);
+
+        const created = await apiService.createGoal(goalPayload);
+
+        console.log('Goal created from API:', created);
+
         const goal: Goal = {
           id: created.id,
           name: created.title || goalData.name,
@@ -178,12 +193,17 @@ export function GoalsProvider({ children }: { children: React.ReactNode }) {
           currentAmount: Number(created.current_amount) || 0,
           deadline: created.target_date || goalData.deadline,
           description: created.description || goalData.description,
+          imageUrl: created.image_url || goalData.imageUrl,
           createdAt: created.created_at,
           updatedAt: created.updated_at
         };
+
+        console.log('Dispatching goal to state:', goal);
         dispatch({ type: 'ADD_GOAL', payload: goal });
       } catch (e) {
-        console.warn('Falha ao criar objetivo na API, salvando localmente:', e);
+        console.error('Failed to create goal in API:', e);
+        console.log('Falling back to localStorage');
+
         const local: Goal = {
           ...goalData,
           id: crypto.randomUUID(),
@@ -198,16 +218,15 @@ export function GoalsProvider({ children }: { children: React.ReactNode }) {
   const updateGoal = useCallback((goal: Goal) => {
     (async () => {
       try {
-        const payload: UpdateGoalRequest = {
+        await apiService.updateGoal({
           id: goal.id,
           title: goal.name,
           target_amount: goal.targetAmount,
           current_amount: goal.currentAmount,
           target_date: goal.deadline,
           description: goal.description,
-          status: undefined,
-        } as any;
-        await apiService.updateGoal(payload as any);
+          image_url: goal.imageUrl
+        });
       } catch (e) {
         console.warn('Falha ao atualizar objetivo na API, atualizando localmente:', e);
       }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Capital icon">
+  <rect width="64" height="64" rx="16" fill="#2563eb"/>
+  <path d="M20 24h24a4 4 0 0 1 4 4v12a8 8 0 0 1-8 8H24a4 4 0 0 1-4-4V24Z" fill="#ffffff" opacity="0.95"/>
+  <path d="M24 30h20" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+  <path d="M24 38h12" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+  <path d="M36 20v8" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M32 24h8" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+</svg>

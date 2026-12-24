@@ -1,4 +1,4 @@
-import { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useReducer, useEffect, useRef, ReactNode } from 'react';
 import {
   Transaction,
   Category,
@@ -8,7 +8,7 @@ import {
   TransactionType
 } from '@shared/financial-types';
 import { DBTransaction, DBCategory } from '@shared/database-types';
-import apiService from '../services/apiService';
+import { apiService } from '../services/apiService';
 import { useAuth } from './AuthContext';
 
 interface FinancialState {
@@ -228,8 +228,8 @@ interface FinancialContextType extends FinancialState {
   addTransaction: (transaction: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateTransaction: (transaction: Transaction) => void;
   deleteTransaction: (id: string) => void;
-  addCategory: (category: Omit<Category, 'id'>) => void;
-  deleteCategory: (id: string) => boolean;
+  addCategory: (category: Omit<Category, 'id'>) => Promise<string | undefined>;
+  deleteCategory: (id: string) => Promise<boolean>;
   setFilters: (filters: FilterOptions) => void;
   getFilteredTransactions: () => Transaction[];
   loadTransactions: () => Promise<void>;
@@ -261,17 +261,21 @@ const DEMO_STORAGE_KEY = 'capital_financial_demo';
 const DEMO_CATEGORIES_KEY = 'capital_categories_demo';
 const DEMO_FGTS_KEY = 'capital_fgts_demo';
 const DEMO_FGTS_ALLOCATIONS_KEY = 'capital_fgts_allocations_demo';
+const FILTERS_KEY = 'capital_financial_filters';
 
 export function FinancialProvider({ children }: FinancialProviderProps) {
   const [state, dispatch] = useReducer(financialReducer, initialState);
   const { isAuthenticated, user, isDemoMode } = useAuth();
+  const hydratedRef = useRef(false);
 
   // Carregar dados da API quando autenticado ou do localStorage em modo demo
   useEffect(() => {
+    try { const raw=localStorage.getItem(FILTERS_KEY); if(raw) dispatch({type:'SET_FILTERS',payload:JSON.parse(raw)}); } catch {}
+    loadDemoData();
     if (isAuthenticated && user) {
       loadTransactions();
     } else if (isDemoMode) {
-      loadDemoData();
+      hydratedRef.current = true;
     } else {
       // Limpar dados quando não autenticado e não em modo demo
       dispatch({ type: 'SET_TRANSACTIONS', payload: [] });
@@ -279,6 +283,17 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
       dispatch({ type: 'SET_FGTS_BALANCE', payload: 0 });
     }
   }, [isAuthenticated, user, isDemoMode]);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    try {
+      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(state.transactions));
+      localStorage.setItem(DEMO_CATEGORIES_KEY, JSON.stringify(state.categories));
+      localStorage.setItem(DEMO_FGTS_KEY, state.fgtsBalance.toString());
+      localStorage.setItem(DEMO_FGTS_ALLOCATIONS_KEY, JSON.stringify(state.fgtsAllocatedToGoals));
+      localStorage.setItem(FILTERS_KEY, JSON.stringify(state.filters));
+    } catch {}
+  }, [state.transactions, state.categories, state.fgtsBalance, state.fgtsAllocatedToGoals, state.filters]);
 
   const addTransaction = async (transactionData: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) => {
     if (!isAuthenticated && !isDemoMode) {
@@ -366,7 +381,7 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
           source: transaction.source,
           source_details: transaction.sourceDetails,
           tags: transaction.tags
-        });
+        } as any);
         dispatch({ type: 'UPDATE_TRANSACTION', payload: updatedTransaction });
       }
       dispatch({ type: 'SET_ERROR', payload: null });
@@ -403,10 +418,10 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
     }
   };
 
-  const addCategory = async (categoryData: Omit<Category, 'id'>) => {
+  const addCategory = async (categoryData: Omit<Category, 'id'>): Promise<string | undefined> => {
     if (!isAuthenticated && !isDemoMode) {
       dispatch({ type: 'SET_ERROR', payload: 'Usuário não autenticado' });
-      return;
+      return undefined;
     }
 
     dispatch({ type: 'SET_LOADING', payload: true });
@@ -441,6 +456,7 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
         dispatch({ type: 'ADD_CATEGORY', payload: category });
       }
       dispatch({ type: 'SET_ERROR', payload: null });
+      return category.id;
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Erro ao adicionar categoria';
       dispatch({ type: 'SET_ERROR', payload: message });
@@ -558,8 +574,8 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
         amount: dbTx.amount,
         date: dbTx.date,
         source: dbTx.source,
-        sourceDetails: dbTx.source_details ? JSON.parse(dbTx.source_details) : undefined,
-        tags: dbTx.tags ? JSON.parse(dbTx.tags) : undefined,
+        sourceDetails: dbTx.source_details && typeof dbTx.source_details === 'string' && dbTx.source_details.trim() ? JSON.parse(dbTx.source_details) : undefined,
+        tags: dbTx.tags && typeof dbTx.tags === 'string' && dbTx.tags.trim() ? JSON.parse(dbTx.tags) : undefined,
         createdAt: dbTx.created_at,
         updatedAt: dbTx.updated_at
       }));
@@ -573,12 +589,22 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
         type: dbCat.type
       }));
 
-      dispatch({ type: 'SET_TRANSACTIONS', payload: transactions });
-      dispatch({ type: 'SET_CATEGORIES', payload: categories });
+      let localTransactions: Transaction[] = [];
+      let localCategories: Category[] = [];
+      try { localTransactions = JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY) || '[]'); } catch {}
+      try { localCategories = JSON.parse(localStorage.getItem(DEMO_CATEGORIES_KEY) || '[]'); } catch {}
+      const txMap = new Map(localTransactions.map(tx=>[tx.id,tx]));
+      transactions.forEach(tx=>{ const local=txMap.get(tx.id); if(!local || new Date(tx.updatedAt)>=new Date(local.updatedAt)) txMap.set(tx.id,tx); });
+      const catMap = new Map(localCategories.map(cat=>[cat.id,cat]));
+      categories.forEach(cat=>catMap.set(cat.id,cat));
+      dispatch({ type: 'SET_TRANSACTIONS', payload: Array.from(txMap.values()) });
+      dispatch({ type: 'SET_CATEGORIES', payload: Array.from(catMap.values()).length ? Array.from(catMap.values()) : DEFAULT_CATEGORIES });
+      hydratedRef.current = true;
       dispatch({ type: 'SET_ERROR', payload: null });
     } catch (error) {
       console.error('Erro ao carregar dados:', error);
-      dispatch({ type: 'SET_ERROR', payload: 'Erro ao carregar dados' });
+      hydratedRef.current = true;
+      dispatch({ type: 'SET_ERROR', payload: 'Erro ao carregar dados da API; usando dados salvos neste aparelho' });
     } finally {
       dispatch({ type: 'SET_LOADING', payload: false });
     }
@@ -591,25 +617,41 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
       const savedFGTS = localStorage.getItem(DEMO_FGTS_KEY);
       const savedFGTSAllocations = localStorage.getItem(DEMO_FGTS_ALLOCATIONS_KEY);
 
-      if (savedTransactions) {
-        dispatch({ type: 'SET_TRANSACTIONS', payload: JSON.parse(savedTransactions) });
+      if (savedTransactions && savedTransactions.trim()) {
+        try {
+          dispatch({ type: 'SET_TRANSACTIONS', payload: JSON.parse(savedTransactions) });
+        } catch {
+          dispatch({ type: 'SET_TRANSACTIONS', payload: [] });
+        }
       } else {
         dispatch({ type: 'SET_TRANSACTIONS', payload: [] });
       }
 
-      if (savedCategories) {
-        const parsed = JSON.parse(savedCategories);
-        dispatch({ type: 'SET_CATEGORIES', payload: parsed });
+      if (savedCategories && savedCategories.trim()) {
+        try {
+          const parsed = JSON.parse(savedCategories);
+          dispatch({ type: 'SET_CATEGORIES', payload: parsed });
+        } catch {
+          dispatch({ type: 'SET_CATEGORIES', payload: DEFAULT_CATEGORIES });
+        }
       } else {
         dispatch({ type: 'SET_CATEGORIES', payload: DEFAULT_CATEGORIES });
       }
 
-      if (savedFGTS) {
-        dispatch({ type: 'SET_FGTS_BALANCE', payload: parseFloat(savedFGTS) });
+      if (savedFGTS && savedFGTS.trim()) {
+        try {
+          dispatch({ type: 'SET_FGTS_BALANCE', payload: parseFloat(savedFGTS) });
+        } catch {
+          // Keep default value
+        }
       }
 
-      if (savedFGTSAllocations) {
-        dispatch({ type: 'SET_FGTS_ALLOCATIONS', payload: JSON.parse(savedFGTSAllocations) });
+      if (savedFGTSAllocations && savedFGTSAllocations.trim()) {
+        try {
+          dispatch({ type: 'SET_FGTS_ALLOCATIONS', payload: JSON.parse(savedFGTSAllocations) });
+        } catch {
+          // Keep empty allocations
+        }
       }
 
       dispatch({ type: 'SET_ERROR', payload: null });
@@ -640,25 +682,19 @@ export function FinancialProvider({ children }: FinancialProviderProps) {
 
   const setFGTSBalance = (amount: number) => {
     dispatch({ type: 'SET_FGTS_BALANCE', payload: Math.max(0, amount) });
-    if (isDemoMode) {
-      localStorage.setItem(DEMO_FGTS_KEY, amount.toString());
-    }
+    localStorage.setItem(DEMO_FGTS_KEY, Math.max(0, amount).toString());
   };
 
   const addToFGTSBalance = (amount: number) => {
     dispatch({ type: 'ADD_TO_FGTS', payload: amount });
     const newBalance = state.fgtsBalance + amount;
-    if (isDemoMode) {
-      localStorage.setItem(DEMO_FGTS_KEY, newBalance.toString());
-    }
+    localStorage.setItem(DEMO_FGTS_KEY, newBalance.toString());
   };
 
   const removeFromFGTSBalance = (amount: number) => {
     const newBalance = Math.max(0, state.fgtsBalance - amount);
     dispatch({ type: 'REMOVE_FROM_FGTS', payload: amount });
-    if (isDemoMode) {
-      localStorage.setItem(DEMO_FGTS_KEY, newBalance.toString());
-    }
+    localStorage.setItem(DEMO_FGTS_KEY, newBalance.toString());
   };
 
   const allocateFGTSToGoal = (goalId: string, amount: number): boolean => {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePersistentState } from '../hooks/usePersistentState';
 import { useGoals } from '../contexts/GoalsContext';
 import { getGoalCategory, GoalWithStatus } from '@shared/goal-types';
 import { Button } from './ui/button';
@@ -39,7 +40,7 @@ export default function GoalsTab() {
   
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingGoal, setEditingGoal] = useState<GoalWithStatus | null>(null);
-  const [sortBy, setSortBy] = useState<SortOption>('deadline');
+  const [sortBy, setSortBy] = usePersistentState<SortOption>('capital_goals_sort','deadline');
 
   const goals = getGoalsWithStatus();
 
@@ -56,9 +57,9 @@ export default function GoalsTab() {
 
   const getStatusColor = (status: GoalWithStatus['status']) => {
     switch (status) {
-      case 'concluido': return 'bg-green-100 text-green-800';
-      case 'atrasado': return 'bg-red-100 text-red-800';
-      default: return 'bg-blue-100 text-blue-800';
+      case 'concluido': return 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200';
+      case 'atrasado': return 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200';
+      default: return 'bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200';
     }
   };
 
@@ -117,7 +118,7 @@ export default function GoalsTab() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold">Objetivos Financeiros</h2>
-          <p className="text-gray-600">Defina e acompanhe seus objetivos de vida</p>
+          <p className="text-muted-foreground">Defina e acompanhe seus objetivos de vida</p>
         </div>
         <GoalForm open={showAddForm} onOpenChange={setShowAddForm}>
           <Button className="w-full sm:w-auto">
@@ -173,7 +174,7 @@ export default function GoalsTab() {
       {goals.length > 0 && (
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">Ordenar por:</span>
+            <span className="text-sm text-muted-foreground">Ordenar por:</span>
             <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortOption)}>
               <SelectTrigger className="w-40">
                 <SelectValue />
@@ -193,9 +194,9 @@ export default function GoalsTab() {
       {goals.length === 0 ? (
         <Card className="text-center py-12">
           <CardContent>
-            <Target className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+            <Target className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
             <h3 className="text-lg font-medium mb-2">Nenhum objetivo cadastrado</h3>
-            <p className="text-gray-600 mb-4">
+            <p className="text-muted-foreground mb-4">
               Comece definindo seus objetivos financeiros para acompanhar seu progresso
             </p>
             <GoalForm open={showAddForm} onOpenChange={setShowAddForm}>
@@ -213,10 +214,15 @@ export default function GoalsTab() {
             
             return (
               <Card key={goal.id} className="relative">
+                {goal.imageUrl && (
+                  <div className="h-40 w-full overflow-hidden rounded-t-lg">
+                    <img src={goal.imageUrl} alt={`Imagem do ${goal.name}`} className="w-full h-full object-cover" />
+                  </div>
+                )}
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-2 flex-1">
-                      <span className="text-2xl">{category?.icon || '🎯'}</span>
+                      <span className="text-2xl"><Target className="h-6 w-6" /></span>
                       <div className="min-w-0 flex-1">
                         <CardTitle className="text-lg truncate">{goal.name}</CardTitle>
                         <CardDescription className="truncate">
@@ -254,7 +260,7 @@ export default function GoalsTab() {
                 <CardContent className="space-y-4">
                   {/* Status */}
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Status:</span>
+                    <span className="text-sm text-muted-foreground">Status:</span>
                     <Badge className={getStatusColor(goal.status)}>
                       {getStatusIcon(goal.status)}
                       <span className="ml-1">{getStatusText(goal.status)}</span>
@@ -264,7 +270,7 @@ export default function GoalsTab() {
                   {/* Progress */}
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Progresso:</span>
+                      <span className="text-muted-foreground">Progresso:</span>
                       <span className="font-medium">{goal.progressPercent.toFixed(1)}%</span>
                     </div>
                     <Progress value={goal.progressPercent} className="h-2" />
@@ -273,22 +279,22 @@ export default function GoalsTab() {
                   {/* Values */}
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Guardado:</span>
+                      <span className="text-muted-foreground">Guardado:</span>
                       <span className="font-medium">{formatCurrency(goal.currentAmount)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Objetivo:</span>
+                      <span className="text-muted-foreground">Objetivo:</span>
                       <span className="font-medium">{formatCurrency(goal.targetAmount)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Restante:</span>
+                      <span className="text-muted-foreground">Restante:</span>
                       <span className="font-medium text-orange-600">{formatCurrency(goal.remainingAmount)}</span>
                     </div>
                   </div>
                   
                   {/* Deadline */}
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Data limite:</span>
+                    <span className="text-muted-foreground">Data limite:</span>
                     <span className={`font-medium ${goal.isOverdue ? 'text-red-600' : ''}`}>
                       {formatDate(goal.deadline)}
                     </span>
@@ -296,7 +302,7 @@ export default function GoalsTab() {
                   
                   {/* Days remaining */}
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Tempo restante:</span>
+                    <span className="text-muted-foreground">Tempo restante:</span>
                     <span className={`font-medium ${goal.isOverdue ? 'text-red-600' : goal.daysRemaining < 30 ? 'text-orange-600' : ''}`}>
                       {goal.isOverdue
                         ? `${Math.abs(goal.daysRemaining)} dias atrasado`
@@ -307,10 +313,10 @@ export default function GoalsTab() {
 
                   {/* Monthly savings needed */}
                   {!goal.isOverdue && goal.status !== 'concluido' && goal.monthlySavingsNeeded > 0 && (
-                    <div className="bg-blue-50 border border-blue-200 rounded p-2">
+                    <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded p-2">
                       <div className="flex justify-between text-sm">
-                        <span className="text-blue-800 font-medium">Guardar por mês:</span>
-                        <span className="text-blue-900 font-bold">
+                        <span className="text-blue-800 dark:text-blue-200 font-medium">Guardar por mês:</span>
+                        <span className="text-blue-900 dark:text-blue-100 font-bold">
                           {formatCurrency(goal.monthlySavingsNeeded)}
                         </span>
                       </div>
@@ -334,7 +340,7 @@ export default function GoalsTab() {
 
                     {/* Quick amount update */}
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Atualizar valor:</span>
+                      <span className="text-sm text-muted-foreground">Atualizar valor:</span>
                       <div className="flex items-center gap-2">
                         <Button
                           variant="outline"
@@ -367,9 +373,7 @@ export default function GoalsTab() {
           open={!!editingGoal}
           onOpenChange={(open) => !open && setEditingGoal(null)}
           editGoal={editingGoal}
-        >
-          <div />
-        </GoalForm>
+        />
       )}
     </div>
   );

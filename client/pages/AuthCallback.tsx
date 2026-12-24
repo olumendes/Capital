@@ -73,17 +73,17 @@ export function AuthCallback() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8 text-center">
+    <div className="min-h-screen flex items-center justify-center bg-muted/50">
+      <div className="max-w-md w-full bg-card rounded-lg shadow-lg p-8 text-center">
         <div className="flex justify-center mb-6">
           {getIcon()}
         </div>
         
-        <h1 className="text-2xl font-bold mb-4 text-gray-900">
+        <h1 className="text-2xl font-bold mb-4 text-foreground">
           {getTitle()}
         </h1>
         
-        <p className="text-gray-600 mb-6">
+        <p className="text-muted-foreground mb-6">
           {message || 'Aguarde enquanto processamos sua autorização...'}
         </p>
         
@@ -92,14 +92,14 @@ export function AuthCallback() {
             <div className="w-full bg-gray-200 rounded-full h-2">
               <div className="bg-blue-600 h-2 rounded-full animate-pulse" style={{ width: '60%' }} />
             </div>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               Conectando com seu banco...
             </p>
           </div>
         )}
         
         {status !== 'loading' && (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Redirecionando para o dashboard...
           </p>
         )}

@@ -1,31 +1,25 @@
 import { CloudflareEnv, ApiResponse, PaginatedResponse } from '@shared/database-types';
 import { DatabaseService } from '../services/database';
 import { 
-  authenticateRequest, 
-  unauthorizedResponse, 
   validationErrorResponse,
   successResponse,
   errorResponse
 } from '../utils/auth';
+import { getPersonalUserId } from '../utils/personal-user';
 
 export async function handleAPI(request: Request, env: CloudflareEnv): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method;
 
-  // Autenticação obrigatória para todas as rotas da API
-  const user = await authenticateRequest(request, env);
-  if (!user) {
-    return unauthorizedResponse();
-  }
-
   const db = new DatabaseService(env.DB);
+  const userId = getPersonalUserId();
 
   try {
     // ========== CATEGORIAS ==========
     if (path === '/api/categories') {
       if (method === 'GET') {
-        const categories = await db.getCategories(user.id);
+        const categories = await db.getCategories(userId);
         return successResponse(categories);
       }
 
@@ -35,14 +29,14 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
           return validationErrorResponse('Nome e tipo são obrigatórios');
         }
 
-        const category = await db.createCategory(user.id, body);
+        const category = await db.createCategory(userId, body);
         return successResponse(category, 'Categoria criada com sucesso');
       }
     }
 
     if (path.startsWith('/api/categories/') && method === 'DELETE') {
       const categoryId = path.split('/')[3];
-      const deleted = await db.deleteCategory(user.id, categoryId);
+      const deleted = await db.deleteCategory(userId, categoryId);
       
       if (!deleted) {
         return errorResponse('Categoria não encontrada ou não pode ser deletada', 404);
@@ -67,7 +61,7 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
           limit: url.searchParams.get('limit') ? parseInt(url.searchParams.get('limit')!) : 50
         };
 
-        const { transactions, total } = await db.getTransactions(user.id, filters);
+        const { transactions, total } = await db.getTransactions(userId, filters);
         
         const response: PaginatedResponse<any> = {
           success: true,
@@ -88,7 +82,7 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
       if (method === 'POST') {
         const body = await request.json();
         
-        if (!body.type || !body.category_id || !body.description || !body.amount || !body.date) {
+        if (!body.type || !body.category_id || !body.description || body.amount === undefined || !body.date) {
           return validationErrorResponse('Campos obrigatórios: type, category_id, description, amount, date');
         }
 
@@ -103,7 +97,7 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
           tags: body.tags ? JSON.stringify(body.tags) : undefined
         };
 
-        const transaction = await db.createTransaction(user.id, transactionData);
+        const transaction = await db.createTransaction(userId, transactionData);
         return successResponse(transaction, 'Transação criada com sucesso');
       }
     }
@@ -124,7 +118,7 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
         if (body.source_details) updates.source_details = JSON.stringify(body.source_details);
         if (body.tags) updates.tags = JSON.stringify(body.tags);
 
-        const updated = await db.updateTransaction(user.id, transactionId, updates);
+        const updated = await db.updateTransaction(userId, transactionId, updates);
         
         if (!updated) {
           return errorResponse('Transação não encontrada', 404);
@@ -134,7 +128,7 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
       }
 
       if (method === 'DELETE') {
-        const deleted = await db.deleteTransaction(user.id, transactionId);
+        const deleted = await db.deleteTransaction(userId, transactionId);
         
         if (!deleted) {
           return errorResponse('Transação não encontrada', 404);
@@ -152,14 +146,14 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
           broker: url.searchParams.get('broker') || undefined
         };
 
-        const investments = await db.getInvestments(user.id, filters);
+        const investments = await db.getInvestments(userId, filters);
         return successResponse(investments);
       }
 
       if (method === 'POST') {
         const body = await request.json();
         
-        if (!body.name || !body.type || !body.purchase_date || !body.purchase_price || !body.quantity) {
+        if (!body.name || !body.type || !body.purchase_date || body.purchase_price === undefined || body.quantity === undefined) {
           return validationErrorResponse('Campos obrigatórios: name, type, purchase_date, purchase_price, quantity');
         }
 
@@ -174,7 +168,7 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
           notes: body.notes || undefined
         };
 
-        const investment = await db.createInvestment(user.id, investmentData);
+        const investment = await db.createInvestment(userId, investmentData);
         return successResponse(investment, 'Investimento criado com sucesso');
       }
     }
@@ -195,7 +189,7 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
         if (body.broker !== undefined) updates.broker = body.broker;
         if (body.notes !== undefined) updates.notes = body.notes;
 
-        const updated = await db.updateInvestment(user.id, investmentId, updates);
+        const updated = await db.updateInvestment(userId, investmentId, updates);
         
         if (!updated) {
           return errorResponse('Investimento não encontrado', 404);
@@ -205,7 +199,7 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
       }
 
       if (method === 'DELETE') {
-        const deleted = await db.deleteInvestment(user.id, investmentId);
+        const deleted = await db.deleteInvestment(userId, investmentId);
         
         if (!deleted) {
           return errorResponse('Investimento não encontrado', 404);
@@ -222,14 +216,14 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
           status: url.searchParams.get('status') as any || undefined
         };
 
-        const goals = await db.getGoals(user.id, filters);
+        const goals = await db.getGoals(userId, filters);
         return successResponse(goals);
       }
 
       if (method === 'POST') {
         const body = await request.json();
         
-        if (!body.title || !body.target_amount) {
+        if (!body.title || body.target_amount === undefined) {
           return validationErrorResponse('Campos obrigatórios: title, target_amount');
         }
 
@@ -237,11 +231,12 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
           title: body.title,
           target_amount: parseFloat(body.target_amount),
           target_date: body.target_date || undefined,
+          image_url: body.image_url || undefined,
           description: body.description || undefined,
           status: body.status || 'active'
         };
 
-        const goal = await db.createGoal(user.id, goalData);
+        const goal = await db.createGoal(userId, goalData);
         return successResponse(goal, 'Objetivo criado com sucesso');
       }
     }
@@ -258,9 +253,10 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
         if (body.current_amount !== undefined) updates.current_amount = parseFloat(body.current_amount);
         if (body.target_date !== undefined) updates.target_date = body.target_date;
         if (body.description !== undefined) updates.description = body.description;
+        if (body.image_url !== undefined) updates.image_url = body.image_url;
         if (body.status) updates.status = body.status;
 
-        const updated = await db.updateGoal(user.id, goalId, updates);
+        const updated = await db.updateGoal(userId, goalId, updates);
         
         if (!updated) {
           return errorResponse('Objetivo não encontrado', 404);
@@ -270,7 +266,7 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
       }
 
       if (method === 'DELETE') {
-        const deleted = await db.deleteGoal(user.id, goalId);
+        const deleted = await db.deleteGoal(userId, goalId);
         
         if (!deleted) {
           return errorResponse('Objetivo não encontrado', 404);
@@ -283,14 +279,14 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
     // ========== DIVISÃO FINANCEIRA ==========
     if (path === '/api/budget/divisions') {
       if (method === 'GET') {
-        const divisions = await db.getBudgetDivisions(user.id);
+        const divisions = await db.getBudgetDivisions(userId);
         return successResponse(divisions);
       }
 
       if (method === 'POST') {
         const body = await request.json();
         
-        if (!body.name || !body.percentage) {
+        if (!body.name || body.percentage === undefined) {
           return validationErrorResponse('Campos obrigatórios: name, percentage');
         }
 
@@ -302,7 +298,7 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
           sort_order: body.sort_order || 0
         };
 
-        const division = await db.createBudgetDivision(user.id, divisionData);
+        const division = await db.createBudgetDivision(userId, divisionData);
         return successResponse(division, 'Divisão criada com sucesso');
       }
     }
@@ -320,7 +316,7 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
         if (body.description !== undefined) updates.description = body.description;
         if (body.sort_order !== undefined) updates.sort_order = body.sort_order;
 
-        const updated = await db.updateBudgetDivision(user.id, divisionId, updates);
+        const updated = await db.updateBudgetDivision(userId, divisionId, updates);
         
         if (!updated) {
           return errorResponse('Divisão não encontrada', 404);
@@ -330,7 +326,7 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
       }
 
       if (method === 'DELETE') {
-        const deleted = await db.deleteBudgetDivision(user.id, divisionId);
+        const deleted = await db.deleteBudgetDivision(userId, divisionId);
         
         if (!deleted) {
           return errorResponse('Divisão não encontrada', 404);
@@ -344,14 +340,14 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
     if (path === '/api/budget/categories') {
       if (method === 'GET') {
         const divisionId = url.searchParams.get('division_id') || undefined;
-        const categories = await db.getBudgetCategories(user.id, divisionId);
+        const categories = await db.getBudgetCategories(userId, divisionId);
         return successResponse(categories);
       }
 
       if (method === 'POST') {
         const body = await request.json();
-        
-        if (!body.division_id || !body.name || !body.allocated_amount) {
+
+        if (!body.division_id || !body.name || body.allocated_amount === undefined) {
           return validationErrorResponse('Campos obrigatórios: division_id, name, allocated_amount');
         }
 
@@ -359,11 +355,12 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
           division_id: body.division_id,
           name: body.name,
           allocated_amount: parseFloat(body.allocated_amount),
+          percentage: body.percentage ? parseFloat(body.percentage) : 0,
           icon: body.icon || undefined,
           color: body.color || undefined
         };
 
-        const category = await db.createBudgetCategory(user.id, categoryData);
+        const category = await db.createBudgetCategory(userId, categoryData);
         return successResponse(category, 'Categoria de orçamento criada com sucesso');
       }
     }
@@ -381,7 +378,7 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
         if (body.icon !== undefined) updates.icon = body.icon;
         if (body.color !== undefined) updates.color = body.color;
 
-        const updated = await db.updateBudgetCategory(user.id, categoryId, updates);
+        const updated = await db.updateBudgetCategory(userId, categoryId, updates);
         
         if (!updated) {
           return errorResponse('Categoria de orçamento não encontrada', 404);
@@ -391,7 +388,7 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
       }
 
       if (method === 'DELETE') {
-        const deleted = await db.deleteBudgetCategory(user.id, categoryId);
+        const deleted = await db.deleteBudgetCategory(userId, categoryId);
         
         if (!deleted) {
           return errorResponse('Categoria de orçamento não encontrada', 404);
@@ -401,10 +398,110 @@ export async function handleAPI(request: Request, env: CloudflareEnv): Promise<R
       }
     }
 
+    // ========== AGENDA DE GASTOS ==========
+    if (path === '/api/expense-schedules') {
+      if (method === 'GET') {
+        const schedules = await db.getExpenseSchedules(userId);
+        return successResponse(schedules);
+      }
+
+      if (method === 'POST') {
+        const body = await request.json();
+
+        if (!body.title || body.amount === undefined || !body.next_due_date) {
+          return validationErrorResponse('Campos obrigatórios: title, amount, next_due_date');
+        }
+
+        await db.ensureUserExists(userId);
+
+        const schedule = await db.createExpenseSchedule(userId, {
+          title: body.title,
+          amount: parseFloat(body.amount),
+          category_id: body.category_id || undefined,
+          type: body.type || 'despesa',
+          frequency: body.frequency || 'none',
+          next_due_date: body.next_due_date,
+          description: body.description || undefined,
+          is_active: body.is_active !== undefined ? body.is_active : true
+        } as any);
+
+        const categories = await db.getCategories(userId);
+        let categoryId = body.category_id || categories.find((category: any) => category.type === (body.type || 'despesa'))?.id;
+
+        if (!categoryId) {
+          const fallbackCategory = await db.createCategory(userId, {
+            name: body.title,
+            icon: body.type === 'receita' ? '💰' : '🧾',
+            color: body.type === 'receita' ? '#10B981' : '#EF4444',
+            type: body.type || 'despesa',
+            is_default: false
+          } as any);
+          categoryId = fallbackCategory.id;
+        }
+
+        if (categoryId) {
+          await db.createTransaction(userId, {
+            type: body.type || 'despesa',
+            category_id: categoryId,
+            description: body.title,
+            amount: parseFloat(body.amount),
+            date: body.next_due_date,
+            source: 'manual',
+            source_details: JSON.stringify({ created_from: 'expense_schedule', schedule_id: schedule.id }),
+            tags: JSON.stringify(['agenda'])
+          } as any);
+        }
+
+        return successResponse(schedule, 'Agenda criada com sucesso');
+      }
+    }
+
+    if (path.startsWith('/api/expense-schedules/')) {
+      const scheduleId = path.split('/')[3];
+
+      if (method === 'PUT') {
+        const body = await request.json();
+        const updates: any = {};
+
+        if (body.title !== undefined) updates.title = body.title;
+        if (body.amount !== undefined) updates.amount = parseFloat(body.amount);
+        if (body.category_id !== undefined) updates.category_id = body.category_id || null;
+        if (body.type !== undefined) updates.type = body.type;
+        if (body.frequency !== undefined) updates.frequency = body.frequency;
+        if (body.next_due_date !== undefined) updates.next_due_date = body.next_due_date;
+        if (body.description !== undefined) updates.description = body.description;
+        if (body.is_active !== undefined) updates.is_active = body.is_active;
+
+        const updated = await db.updateExpenseSchedule(userId, scheduleId, updates);
+        if (!updated) {
+          return errorResponse('Agenda não encontrada', 404);
+        }
+
+        return successResponse(null, 'Agenda atualizada com sucesso');
+      }
+
+      if (method === 'DELETE') {
+        const deleted = await db.deleteExpenseSchedule(userId, scheduleId);
+        if (!deleted) {
+          return errorResponse('Agenda não encontrada', 404);
+        }
+
+        return successResponse(null, 'Agenda deletada com sucesso');
+      }
+    }
+
     return errorResponse('Rota não encontrada', 404);
 
   } catch (error) {
     console.error('Erro na API:', error);
-    return errorResponse('Erro interno do servidor');
+    return new Response(JSON.stringify({
+      success: false,
+      error: 'Erro interno do servidor',
+      message: error instanceof Error ? error.message : 'Erro desconhecido',
+      stack: error instanceof Error ? error.stack : undefined
+    }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' }
+    });
   }
 }

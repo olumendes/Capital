@@ -1,6 +1,6 @@
 // Tipos para integração com Open Finance brasileiro
 
-export type OpenFinanceProvider = 'nubank' | 'inter' | 'recargapay';
+export type OpenFinanceProvider = 'nubank' | 'inter' | 'recargapay' | 'pierre';
 
 export interface OpenFinanceConnection {
   id: string;
@@ -98,10 +98,18 @@ export const OPEN_FINANCE_URLS = {
 // Configurações dos provedores
 export const OPEN_FINANCE_PROVIDERS = [
   {
+    id: 'pierre' as const,
+    name: 'Pierre Finance',
+    description: 'Agregador de dados financeiros',
+    icon: 'wallet',
+    color: '#1E88E5',
+    permissions: ['ACCOUNTS_READ', 'TRANSACTIONS_READ', 'CREDIT_CARDS_READ'] as OpenFinancePermission[]
+  },
+  {
     id: 'nubank' as const,
     name: 'Nubank',
     description: 'Banco digital roxinho',
-    icon: '💜',
+    icon: 'circle',
     color: '#8A05BE',
     permissions: ['ACCOUNTS_READ', 'TRANSACTIONS_READ', 'CREDIT_CARDS_READ'] as OpenFinancePermission[]
   },
@@ -109,7 +117,7 @@ export const OPEN_FINANCE_PROVIDERS = [
     id: 'inter' as const,
     name: 'Banco Inter',
     description: 'Banco digital laranja',
-    icon: '🧡',
+    icon: 'circle',
     color: '#FF7A00',
     permissions: ['ACCOUNTS_READ', 'TRANSACTIONS_READ', 'INVESTMENTS_READ'] as OpenFinancePermission[]
   },
@@ -117,7 +125,7 @@ export const OPEN_FINANCE_PROVIDERS = [
     id: 'recargapay' as const,
     name: 'RecargaPay',
     description: 'Cartão de crédito digital',
-    icon: '🔷',
+    icon: 'diamond',
     color: '#0066FF',
     permissions: ['ACCOUNTS_READ', 'TRANSACTIONS_READ', 'CREDIT_CARDS_READ'] as OpenFinancePermission[]
   }

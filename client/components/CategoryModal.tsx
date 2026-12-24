@@ -8,6 +8,7 @@ import { Label } from './ui/label';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { PlusCircle, Palette } from 'lucide-react';
+import Icon, { ICON_OPTIONS } from './ui/Icon';
 
 interface CategoryModalProps {
   children?: React.ReactNode;
@@ -15,11 +16,7 @@ interface CategoryModalProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-const DEFAULT_ICONS = [
-  '💰', '💸', '🍽️', '🚗', '🏠', '⚕️', '📚', '🎬', '🛍️', '🔧',
-  '💼', '💻', '📈', '🎯', '🎮', '🏋️', '🎨', '📱', '🧳', '💊',
-  '⛽', '🛒', '🍔', '☕', '🍕', '🍺', '🎪', '📰', '🚌', '✈️'
-];
+const DEFAULT_ICONS = ICON_OPTIONS;
 
 const DEFAULT_COLORS = [
   '#EF4444', '#F97316', '#F59E0B', '#EAB308', '#84CC16', '#22C55E',
@@ -32,7 +29,7 @@ export default function CategoryModal({ children, open, onOpenChange }: Category
   const [formData, setFormData] = useState({
     name: '',
     type: 'despesa' as TransactionType,
-    icon: '💰',
+    icon: 'dollar-sign',
     color: '#EF4444'
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -68,7 +65,7 @@ export default function CategoryModal({ children, open, onOpenChange }: Category
       setFormData({
         name: '',
         type: 'despesa',
-        icon: '💰',
+        icon: 'dollar-sign',
         color: '#EF4444'
       });
 
@@ -84,7 +81,7 @@ export default function CategoryModal({ children, open, onOpenChange }: Category
     setFormData({
       name: '',
       type: 'despesa',
-      icon: '💰',
+      icon: 'dollar-sign',
       color: '#EF4444'
     });
     setErrors({});
@@ -165,13 +162,13 @@ export default function CategoryModal({ children, open, onOpenChange }: Category
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="receita" id="cat-receita" />
                     <Label htmlFor="cat-receita" className="text-green-600 font-medium">
-                      💰 Receita
+                      <Icon name="dollar-sign" className="inline mr-2" /> Receita
                     </Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="despesa" id="cat-despesa" />
                     <Label htmlFor="cat-despesa" className="text-red-600 font-medium">
-                      💸 Despesa
+                      <Icon name="bar-chart" className="inline mr-2" /> Despesa
                     </Label>
                   </div>
                 </RadioGroup>
@@ -185,14 +182,14 @@ export default function CategoryModal({ children, open, onOpenChange }: Category
                     <button
                       key={icon}
                       type="button"
-                      className={`p-2 text-2xl rounded-lg border-2 transition-colors ${
+                      className={`p-2 rounded-lg border-2 transition-colors flex items-center justify-center ${
                         formData.icon === icon 
-                          ? 'border-blue-500 bg-blue-50' 
-                          : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40' 
+                          : 'border-border hover:border-ring hover:bg-muted'
                       }`}
                       onClick={() => setFormData(prev => ({ ...prev, icon }))}
                     >
-                      {icon}
+                      <Icon name={icon} size={20} />
                     </button>
                   ))}
                 </div>
@@ -212,7 +209,7 @@ export default function CategoryModal({ children, open, onOpenChange }: Category
                       className={`w-8 h-8 rounded-full border-2 transition-transform ${
                         formData.color === color 
                           ? 'border-gray-800 scale-110' 
-                          : 'border-gray-300 hover:scale-105'
+                          : 'border-input hover:scale-105'
                       }`}
                       style={{ backgroundColor: color }}
                       onClick={() => setFormData(prev => ({ ...prev, color }))}
@@ -224,12 +221,12 @@ export default function CategoryModal({ children, open, onOpenChange }: Category
               {/* Preview */}
               <div className="space-y-2">
                 <Label>Preview</Label>
-                <div className="p-4 border rounded-lg bg-gray-50">
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">{formData.icon}</span>
+                <div className="p-4 border rounded-lg bg-muted/50">
+                    <div className="flex items-center gap-3">
+                    <span className="text-2xl"><Icon name={formData.icon} size={20} /></span>
                     <div>
                       <p className="font-medium">{formData.name || 'Nome da categoria'}</p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-muted-foreground">
                         Tipo: {formData.type === 'receita' ? 'Receita' : 'Despesa'}
                       </p>
                     </div>
@@ -239,7 +236,7 @@ export default function CategoryModal({ children, open, onOpenChange }: Category
 
               {/* Erro geral */}
               {errors.submit && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-md">
+                <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-md">
                   <p className="text-sm text-red-600">{errors.submit}</p>
                 </div>
               )}

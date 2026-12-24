@@ -9,9 +9,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Target, PlusCircle } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
+import { useEffect, useMemo } from 'react';
+import Icon from './ui/Icon';
 
 interface GoalFormProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   editGoal?: any; // Goal to edit, if any
@@ -27,10 +29,121 @@ export default function GoalForm({ children, open, onOpenChange, editGoal }: Goa
     targetAmount: editGoal?.targetAmount?.toString() || '',
     currentAmount: editGoal?.currentAmount?.toString() || '',
     deadline: editGoal?.deadline ? editGoal.deadline.split('T')[0] : '',
-    description: editGoal?.description || ''
+    description: editGoal?.description || '',
+    imageUrl: editGoal?.imageUrl || ''
   });
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    setFormData({
+      name: editGoal?.name || '',
+      category: editGoal?.category || '' as GoalCategory | '',
+      targetAmount: editGoal?.targetAmount?.toString() || '',
+      currentAmount: editGoal?.currentAmount?.toString() || '',
+      deadline: editGoal?.deadline ? editGoal.deadline.split('T')[0] : '',
+      description: editGoal?.description || '',
+      imageUrl: editGoal?.imageUrl || ''
+    });
+    setImageFile(null);
+  }, [editGoal]);
+
+  const imagePreviewUrl = useMemo(() => {
+    if (imageFile) {
+      return URL.createObjectURL(imageFile);
+    }
+    return editGoal?.imageUrl || '';
+  }, [imageFile, editGoal]);
+
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrl && imageFile) {
+        URL.revokeObjectURL(imagePreviewUrl);
+      }
+    };
+  }, [imagePreviewUrl, imageFile]);
+
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result;
+        if (typeof result === 'string') {
+          const base64 = result.split(',')[1] ?? '';
+          resolve(base64);
+        } else {
+          reject(new Error('Falha ao ler o arquivo como base64'));        }
+      };
+      reader.onerror = () => reject(new Error('Erro ao ler o arquivo'));
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const uploadImageDirect = async (base64Image: string): Promise<string | null> => {
+    const apiKey = import.meta.env.VITE_IMGBB_API_KEY || '';
+    if (!apiKey) {
+      return null;
+    }
+
+    const body = new URLSearchParams();
+    body.append('key', apiKey);
+    body.append('image', base64Image);
+
+    const response = await fetch('https://api.imgbb.com/1/upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: body.toString(),
+    });
+
+    const result = await response.json().catch(() => ({}));
+    if (response.ok && result?.data?.url) {
+      return result.data.url as string;
+    }
+
+    console.error('Erro no fallback ImgBB:', result);
+    return null;
+  };
+
+  const uploadImage = async (file: File): Promise<string | null> => {
+    try {
+      const base64Image = await fileToBase64(file);
+      const response = await fetch('/api/upload-image', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ image: base64Image }),
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (response.ok && result?.url) {
+        return result.url as string;
+      }
+
+      if ([404, 405, 500, 502, 503].includes(response.status)) {
+        const fallbackUrl = await uploadImageDirect(base64Image);
+        if (fallbackUrl) {
+          return fallbackUrl;
+        }
+      }
+
+      console.error('Erro ao carregar imagem:', result);
+      return null;
+    } catch (error) {
+      console.error('Erro ao fazer upload de imagem:', error);
+      try {
+        const base64Image = await fileToBase64(file);
+        return await uploadImageDirect(base64Image);
+      } catch (fallbackError) {
+        console.error('Erro no fallback de upload:', fallbackError);
+        return null;
+      }
+    }
+  };
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!formData.name || !formData.category || !formData.targetAmount || !formData.deadline) {
@@ -79,8 +192,24 @@ export default function GoalForm({ children, open, onOpenChange, editGoal }: Goa
       targetAmount,
       currentAmount,
       deadline: deadlineDate.toISOString(),
-      description: formData.description
+      description: formData.description,
+      imageUrl: formData.imageUrl || editGoal?.imageUrl
     };
+
+    if (imageFile) {
+      setIsSubmitting(true);
+      const uploadedUrl = await uploadImage(imageFile);
+      setIsSubmitting(false);
+      if (!uploadedUrl) {
+        toast({
+          title: 'Falha no upload',
+          description: 'Não foi possível enviar a imagem. Tente novamente.',
+          variant: 'destructive'
+        });
+        return;
+      }
+      goalData.imageUrl = uploadedUrl;
+    }
 
     if (editGoal) {
       updateGoal({
@@ -107,20 +236,33 @@ export default function GoalForm({ children, open, onOpenChange, editGoal }: Goa
       targetAmount: '',
       currentAmount: '',
       deadline: '',
-      description: ''
+      description: '',
+      imageUrl: ''
     });
 
     onOpenChange?.(false);
   };
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    onOpenChange?.(nextOpen);
+  };
+
   const selectedCategory = formData.category ? getGoalCategory(formData.category) : null;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        {children}
-      </DialogTrigger>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto mx-4 w-[calc(100vw-2rem)] sm:w-full">
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      {children ? (
+        <DialogTrigger asChild>
+          {children}
+        </DialogTrigger>
+      ) : null}
+      <DialogContent
+        className="max-w-md max-h-[90vh] overflow-y-auto mx-4 w-[calc(100vw-2rem)] sm:w-full"
+        onCloseAutoFocus={(event) => event.preventDefault()}
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Target className="h-5 w-5" />
@@ -154,10 +296,10 @@ export default function GoalForm({ children, open, onOpenChange, editGoal }: Goa
                 {GOAL_CATEGORIES.map((category) => (
                   <SelectItem key={category.id} value={category.id}>
                     <div className="flex items-center gap-2">
-                      <span className="text-lg">{category.icon}</span>
+                      <Icon name={category.icon} size={18} />
                       <div>
                         <p className="font-medium">{category.name}</p>
-                        <p className="text-xs text-gray-500">{category.description}</p>
+                        <p className="text-xs text-muted-foreground">{category.description}</p>
                       </div>
                     </div>
                   </SelectItem>
@@ -217,13 +359,32 @@ export default function GoalForm({ children, open, onOpenChange, editGoal }: Goa
             />
           </div>
 
+          {/* Imagem do objetivo */}
+          <div className="space-y-2">
+            <Label htmlFor="image">Foto do Objetivo (opcional)</Label>
+            <Input
+              id="image"
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0] ?? null;
+                setImageFile(file);
+              }}
+            />
+            {imagePreviewUrl && (
+              <div className="rounded-lg overflow-hidden border border-slate-200 mt-2">
+                <img src={imagePreviewUrl} alt="Preview do objetivo" className="w-full h-44 object-cover" />
+              </div>
+            )}
+          </div>
+
           {/* Informações da categoria selecionada */}
           {selectedCategory && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <h4 className="font-medium text-blue-900 mb-1">
-                {selectedCategory.icon} {selectedCategory.name}
+            <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+              <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-1">
+                <span className="inline-flex items-center gap-1.5"><Icon name={selectedCategory.icon} size={16} /> {selectedCategory.name}</span>
               </h4>
-              <p className="text-sm text-blue-700">{selectedCategory.description}</p>
+              <p className="text-sm text-blue-700 dark:text-blue-300">{selectedCategory.description}</p>
               
               {/* Preview do progresso */}
               {formData.targetAmount && formData.currentAmount && (
@@ -246,17 +407,17 @@ export default function GoalForm({ children, open, onOpenChange, editGoal }: Goa
           )}
 
           <DialogFooter className="flex-col gap-2 sm:flex-row">
-            <Button 
-              type="button" 
-              variant="outline" 
-              onClick={() => onOpenChange?.(false)}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleOpenChange(false)}
               className="w-full sm:w-auto"
             >
               Cancelar
             </Button>
-            <Button type="submit" className="w-full sm:w-auto">
+            <Button type="submit" className="w-full sm:w-auto" disabled={isSubmitting}>
               <PlusCircle className="h-4 w-4 mr-2" />
-              {editGoal ? 'Atualizar Objetivo' : 'Criar Objetivo'}
+              {isSubmitting ? 'Enviando...' : editGoal ? 'Atualizar Objetivo' : 'Criar Objetivo'}
             </Button>
           </DialogFooter>
         </form>

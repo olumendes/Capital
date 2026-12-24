@@ -11,7 +11,8 @@ import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Badge } from './ui/badge';
 import { Checkbox } from './ui/checkbox';
 import CategoryModal from './CategoryModal';
-import { PlusCircle, DollarSign, CalendarDays, TrendingUp } from 'lucide-react';
+import { PlusCircle, DollarSign, CalendarDays, TrendingUp, TrendingDown, Lightbulb } from 'lucide-react';
+import Icon from './ui/Icon';
 
 interface TransactionFormProps {
   onSuccess?: () => void;
@@ -34,11 +35,11 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
     installments: 1,
     installmentDescription: '',
     yieldEnabled: false,
-    yieldType: 'percentual' as const,
+    yieldType: 'percentual' as 'percentual' | 'fixo',
     yieldValue: '',
-    yieldFrequency: 'mensal' as const,
+    yieldFrequency: 'mensal' as any,
     recurrenceEnabled: false,
-    recurrenceFrequency: 'mensal' as const,
+    recurrenceFrequency: 'mensal' as any,
     recurrenceEndDate: '',
     recurrenceTimes: '',
   });
@@ -66,9 +67,9 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
         yieldEnabled: transactionToEdit.yieldConfig?.enabled || false,
         yieldType: transactionToEdit.yieldConfig?.type || 'percentual',
         yieldValue: transactionToEdit.yieldConfig?.value?.toString() || '',
-        yieldFrequency: transactionToEdit.yieldConfig?.frequency || 'mensal',
+        yieldFrequency: transactionToEdit.yieldConfig?.frequency || ('mensal' as any),
         recurrenceEnabled: transactionToEdit.recurrenceConfig?.enabled || false,
-        recurrenceFrequency: transactionToEdit.recurrenceConfig?.frequency || 'mensal',
+        recurrenceFrequency: transactionToEdit.recurrenceConfig?.frequency || ('mensal' as any),
         recurrenceEndDate: transactionToEdit.recurrenceConfig?.endDate || '',
         recurrenceTimes: transactionToEdit.recurrenceConfig?.times?.toString() || '',
       });
@@ -303,14 +304,14 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
             >
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="receita" id="receita" />
-                <Label htmlFor="receita" className="text-green-600 font-medium">
-                  💰 Receita
+                <Label htmlFor="receita" className="text-green-600 font-medium flex items-center gap-2">
+                  <TrendingUp className="h-4 w-4" /> Receita
                 </Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="despesa" id="despesa" />
-                <Label htmlFor="despesa" className="text-red-600 font-medium">
-                  💸 Despesa
+                <Label htmlFor="despesa" className="text-red-600 font-medium flex items-center gap-2">
+                  <TrendingDown className="h-4 w-4" /> Despesa
                 </Label>
               </div>
             </RadioGroup>
@@ -362,7 +363,7 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
                 {availableCategories.map((category) => (
                   <SelectItem key={category.id} value={category.id}>
                     <div className="flex items-center gap-2">
-                      <span>{category.icon}</span>
+                      <Icon name={category.icon} size={16} />
                       <span>{category.name}</span>
                     </div>
                   </SelectItem>
@@ -401,7 +402,7 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
               Valor (R$) *
             </Label>
             <div className="relative">
-              <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 id="amount"
                 type="text"
@@ -422,7 +423,7 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
 
           {/* Parcelamento */}
           {!isEditing && (
-            <div className="space-y-4 border rounded-lg p-4 bg-blue-50">
+            <div className="space-y-4 border rounded-lg p-4 bg-blue-50 dark:bg-blue-950/40">
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="isInstallment"
@@ -467,7 +468,7 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
 
                     <div className="space-y-2">
                       <Label>Valor por Parcela</Label>
-                      <div className="bg-gray-100 px-3 py-2 rounded-md text-sm">
+                      <div className="bg-muted px-3 py-2 rounded-md text-sm">
                         {formData.amount && formData.installments > 0
                           ? formatCurrency(parseAmountValue(formData.amount) / formData.installments)
                           : 'R$ 0,00'
@@ -484,14 +485,15 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
                       onChange={(e) => setFormData(prev => ({ ...prev, installmentDescription: e.target.value }))}
                       placeholder="Ex: Compra no cartão de crédito"
                     />
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-muted-foreground">
                       Se não preenchido, será usado: "{formData.description.trim() || 'Nova transação'}"
                     </p>
                   </div>
 
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                    <p className="text-sm text-yellow-800">
-                      💡 <strong>Como funciona:</strong> Serão criadas {formData.installments} transações de {
+                  <div className="bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3 flex items-start gap-2">
+                    <Lightbulb className="h-4 w-4 mt-0.5 text-yellow-700 dark:text-yellow-300" />
+                    <p className="text-sm text-yellow-800 dark:text-yellow-200">
+                      <strong>Como funciona:</strong> Serão criadas {formData.installments} transações de {
                         formData.amount ? formatCurrency(parseAmountValue(formData.amount) / formData.installments) : 'R$ 0,00'
                       } cada uma, distribuídas mensalmente a partir da data selecionada.
                     </p>
@@ -503,7 +505,7 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
 
           {/* Configuração de Rendimento (apenas para receitas) */}
           {formData.type === 'receita' && !isEditing && (
-            <div className="space-y-4 border rounded-lg p-4 bg-green-50">
+            <div className="space-y-4 border rounded-lg p-4 bg-green-50 dark:bg-green-950/40">
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="yieldEnabled"
@@ -629,7 +631,7 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
                         onChange={(e) => setFormData(prev => ({ ...prev, recurrenceTimes: e.target.value }))}
                         placeholder="Deixe em branco para sem limite"
                       />
-                      <p className="text-xs text-gray-600">Se deixar em branco, continuará indefinidamente</p>
+                      <p className="text-xs text-muted-foreground">Se deixar em branco, continuará indefinidamente</p>
                     </div>
 
                     <div className="space-y-2">
@@ -696,7 +698,7 @@ export default function TransactionForm({ onSuccess, onCancel, initialType = 'de
 
           {/* Erro geral */}
           {errors.submit && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-md">
+            <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-md">
               <p className="text-sm text-red-600">{errors.submit}</p>
             </div>
           )}

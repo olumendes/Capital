@@ -7,7 +7,7 @@ import { Badge } from './ui/badge';
 import { Alert, AlertDescription } from './ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import BelvoManager from './BelvoManager';
+import PierreFinanceManager from './PierreFinanceManager';
 import {
   Building2,
   CheckCircle,
@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import Icon from './ui/Icon';
 
 interface OpenFinanceManagerProps {
   children: React.ReactNode;
@@ -49,22 +50,22 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
   const [selectedProvider, setSelectedProvider] = useState<OpenFinanceProvider | null>(null);
   const [syncResults, setSyncResults] = useState<Record<string, any>>({});
   const [activeTab, setActiveTab] = useState('traditional');
-  const [belvoModalOpen, setBelvoModalOpen] = useState(false);
+  const [pierreModalOpen, setPierreModalOpen] = useState(false);
 
   const handleConnect = async (provider: OpenFinanceProvider) => {
     setSelectedProvider(provider);
-    const success = await connectProvider(provider);
-    
-    if (success) {
-      // Sincronizar automaticamente após conectar
+    const connection = await connectProvider(provider);
+
+    if (connection) {
+      // Sincronizar automaticamente após conectar com a conexão recém-criada
       try {
-        const result = await syncProvider(provider);
+        const result = await syncProvider(provider, connection);
         setSyncResults(prev => ({ ...prev, [provider]: result }));
       } catch (error) {
         console.error('Erro na sincronização inicial:', error);
       }
     }
-    
+
     setSelectedProvider(null);
   };
 
@@ -72,9 +73,9 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
     try {
       const result = await syncProvider(provider);
       setSyncResults(prev => ({ ...prev, [provider]: result }));
-      alert(`✅ Sincronização concluída!\n${result.transactionsImported} transações importadas`);
+      alert(`Sincronização concluída!\n${result.transactionsImported} transações importadas`);
     } catch (error) {
-      alert(`❌ Erro na sincronização: ${error}`);
+      alert(`Erro na sincronização: ${error}`);
     }
   };
 
@@ -102,9 +103,9 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="traditional">Open Finance Tradicional</TabsTrigger>
-            <TabsTrigger value="belvo">
+            <TabsTrigger value="pierre">
               <Zap className="h-4 w-4 mr-2" />
-              Belvo API
+              Pierre Finance
             </TabsTrigger>
           </TabsList>
 
@@ -119,7 +120,7 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
               </AlertDescription>
             </Alert>
 
-            <Alert className={environmentInfo.isProduction ? "border-green-200 bg-green-50" : "border-orange-200 bg-orange-50"}>
+            <Alert className={environmentInfo.isProduction ? "border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/40" : "border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-950/40"}>
               <div className="flex items-start gap-2">
                 {environmentInfo.isProduction ? <Globe className="h-4 w-4 text-green-600" /> : <Settings className="h-4 w-4 text-orange-600" />}
                 <div>
@@ -129,8 +130,8 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
                     <span className="text-xs">
                       {environmentInfo.isProduction
                         ? environmentInfo.hasCredentials
-                          ? '✅ Credenciais configuradas - APIs reais ativas'
-                          : '⚠️ Configure as variáveis de ambiente para usar APIs reais'
+                          ? 'Credenciais configuradas - APIs reais ativas'
+                          : 'Configure as variáveis de ambiente para usar APIs reais'
                         : 'Usando dados simulados para demonstração'
                       }
                     </span>
@@ -153,7 +154,7 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="text-2xl">{provider.icon}</span>
+                        <Icon name={provider.icon} size={24} />
                         <div>
                           <CardTitle className="text-lg">{provider.name}</CardTitle>
                           <CardDescription className="text-sm">
@@ -162,7 +163,7 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
                         </div>
                       </div>
                       {isConnected && (
-                        <Badge className="bg-green-100 text-green-800">
+                        <Badge className="bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200">
                           <CheckCircle className="h-3 w-3 mr-1" />
                           Conectado
                         </Badge>
@@ -173,14 +174,14 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
                   <CardContent className="space-y-4">
                     {/* Permissões */}
                     <div>
-                      <p className="text-xs font-medium text-gray-600 mb-2">Permissões:</p>
+                      <p className="text-xs font-medium text-muted-foreground mb-2">Permissões:</p>
                       <div className="flex flex-wrap gap-1">
                         {provider.permissions.map((permission) => (
                           <Badge key={permission} variant="outline" className="text-xs">
-                            {permission === 'ACCOUNTS_READ' && '💳 Contas'}
-                            {permission === 'TRANSACTIONS_READ' && '📊 Transações'}
-                            {permission === 'CREDIT_CARDS_READ' && '💳 Cartões'}
-                            {permission === 'INVESTMENTS_READ' && '📈 Investimentos'}
+                            {permission === 'ACCOUNTS_READ' && 'Contas'}
+                            {permission === 'TRANSACTIONS_READ' && 'Transações'}
+                            {permission === 'CREDIT_CARDS_READ' && 'Cartões'}
+                            {permission === 'INVESTMENTS_READ' && 'Investimentos'}
                           </Badge>
                         ))}
                       </div>
@@ -199,7 +200,7 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
                         
                         {/* Lista de Contas */}
                         {providerAccounts.length > 0 && (
-                          <div className="bg-gray-50 rounded p-2">
+                          <div className="bg-muted/50 rounded p-2">
                             <p className="text-xs font-medium mb-1">Contas:</p>
                             {providerAccounts.map((account) => (
                               <div key={account.id} className="flex items-center justify-between text-xs">
@@ -275,13 +276,13 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
 
                     {/* Avisos */}
                     {!isConnected && (
-                      <Alert className={environmentInfo.isProduction ? "border-blue-200 bg-blue-50" : ""}>
+                      <Alert className={environmentInfo.isProduction ? "border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40" : ""}>
                         <AlertCircle className="h-4 w-4" />
                         <AlertDescription className="text-xs">
                           {environmentInfo.isProduction
                             ? environmentInfo.hasCredentials
                               ? `Conecte com segurança através do Open Finance. Você será redirecionado para a autenticação oficial do ${provider.name}.`
-                              : `⚠️ Ambiente de produção detectado, mas credenciais não configuradas. Configure as variáveis de ambiente.`
+                              : `Ambiente de produção detectado, mas credenciais não configuradas. Configure as variáveis de ambiente.`
                             : `Este é um ambiente de demonstração. Em produção, você seria redirecionado para a autenticação oficial do ${provider.name}.`
                           }
                         </AlertDescription>
@@ -303,17 +304,17 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
                   <div>
                     <p className="text-2xl font-bold text-blue-600">{connections.length}</p>
-                    <p className="text-sm text-gray-600">Bancos Conectados</p>
+                    <p className="text-sm text-muted-foreground">Bancos Conectados</p>
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-green-600">{accounts.length}</p>
-                    <p className="text-sm text-gray-600">Contas Vinculadas</p>
+                    <p className="text-sm text-muted-foreground">Contas Vinculadas</p>
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-purple-600">
                       {Object.values(syncResults).reduce((sum, result) => sum + (result?.transactionsImported || 0), 0)}
                     </p>
-                    <p className="text-sm text-gray-600">Transações Importadas</p>
+                    <p className="text-sm text-muted-foreground">Transações Importadas</p>
                   </div>
                 </div>
               </CardContent>
@@ -328,27 +329,27 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
           </div>
           </TabsContent>
 
-          <TabsContent value="belvo" className="space-y-6">
+          <TabsContent value="pierre" className="space-y-6">
             <Alert>
               <Zap className="h-4 w-4" />
               <AlertDescription>
-                <strong>Belvo:</strong> API robusta que oferece conectividade direta com bancos
-                brasileiros como Nubank, Inter, Itaú e outros. Mais estável e confiável
-                que o Open Finance tradicional.
+                <strong>Pierre Finance:</strong> Agregador que conecta múltiplos bancos brasileiros
+                como Nubank, Recarga Pay, Inter, Itaú e outros. Oferece acesso a saldos consolidados,
+                transações completas e gerenciamento de parcelas.
               </AlertDescription>
             </Alert>
 
             <Card>
               <CardHeader>
-                <CardTitle>Gerenciar Conexões Belvo</CardTitle>
+                <CardTitle>Gerenciar Contas Pierre Finance</CardTitle>
                 <CardDescription>
-                  Configure suas conexões bancárias através da API Belvo
+                  Visualize e sincronize suas contas, saldos, transações e parcelas
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button onClick={() => setBelvoModalOpen(true)} className="w-full">
+                <Button onClick={() => setPierreModalOpen(true)} className="w-full">
                   <Zap className="h-4 w-4 mr-2" />
-                  Abrir Gerenciador Belvo
+                  Abrir Gerenciador Pierre
                 </Button>
               </CardContent>
             </Card>
@@ -356,9 +357,9 @@ export default function OpenFinanceManager({ children, open, onOpenChange }: Ope
         </Tabs>
       </DialogContent>
 
-      <BelvoManager
-        open={belvoModalOpen}
-        onOpenChange={setBelvoModalOpen}
+      <PierreFinanceManager
+        open={pierreModalOpen}
+        onOpenChange={setPierreModalOpen}
       />
     </Dialog>
   );

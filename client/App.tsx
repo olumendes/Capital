@@ -16,26 +16,59 @@ import CapitalDashboard from "./pages/CapitalDashboard";
 import { AuthCallback } from "./pages/AuthCallback";
 import NotFound from "./pages/NotFound";
 import AuthScreen from "./components/AuthScreen";
-import { Loader2 } from "lucide-react";
+import { Loader2, Moon, Sun } from "lucide-react";
+import { ThemeProvider, useTheme } from "next-themes";
 
 const queryClient = new QueryClient();
+
+function ThemeToggle() {
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  const isDark = (theme ?? resolvedTheme) === "dark";
+
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className="fixed bottom-4 right-4 z-50 sm:bottom-auto sm:top-4 inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-3 py-2 text-sm font-medium text-foreground shadow-sm backdrop-blur transition hover:bg-accent"
+      aria-label={isDark ? "Ativar tema claro" : "Ativar tema escuro"}
+    >
+      {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      <span className="hidden sm:inline">{isDark ? "Claro" : "Escuro"}</span>
+    </button>
+  );
+}
 
 function ProtectedRoutes() {
   const { isAuthenticated, isDemoMode, isLoading } = useAuth();
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-blue-600" />
-          <p className="text-gray-600">Carregando...</p>
+          <p className="text-muted-foreground">Carregando...</p>
         </div>
       </div>
     );
   }
 
   if (!isAuthenticated && !isDemoMode) {
-    return <AuthScreen />;
+    return (
+      <FinancialProvider>
+        <InvestmentProvider>
+          <GoalsProvider>
+            <BudgetProvider>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/capital" element={<CapitalDashboard />} />
+                <Route path="/auth/callback" element={<AuthCallback />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </BudgetProvider>
+          </GoalsProvider>
+        </InvestmentProvider>
+      </FinancialProvider>
+    );
   }
 
   return (
@@ -57,18 +90,21 @@ function ProtectedRoutes() {
   );
 }
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <ProtectedRoutes />
-        </BrowserRouter>
-      </TooltipProvider>
-    </AuthProvider>
-  </QueryClientProvider>
+export const App = () => (
+  <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <div className="min-h-screen bg-background text-foreground transition-colors">
+            <ThemeToggle />
+            <BrowserRouter>
+              <ProtectedRoutes />
+            </BrowserRouter>
+          </div>
+        </TooltipProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  </ThemeProvider>
 );
-
-createRoot(document.getElementById("root")!).render(<App />);
